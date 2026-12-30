@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tema 3: Regresión Logística — Apuntes Interactivos (MET II)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice</button>
+    <span style="font-weight:700; font-size:0.95rem;">Tema 3 · Regresión Logística</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Inicio</a>
+            <span>›</span>
+            <span class="badge">Tema 3 · UD3</span>
+          </div>
+          <h1>Tema 3: Regresión Logística</h1>
+          <p class="lead">
+            Cuando la variable explicada $Y$ deja de ser continua y pasa a ser cualitativa (por ejemplo, tener o no acceso a internet), usamos el modelo <em>logit</em>. Aprende a interpretar <em>Odds Ratios</em>, estimar por Máxima Verosimilitud, contrastar con Desviación/Wald/RV y evaluar matrices de confusión con el caso real del INE 2015.
+          </p>
+        </header>
+
+        <!-- INTRODUCCIÓN -->
+        <h2 id="intro-logistica">0. Modelos de respuesta cualitativa</h2>
+        <p>
+          La regresión logística se utiliza cuando la variable estudiada $Y$ es de <strong>naturaleza cualitativa</strong>. Según el número de categorías y si existe orden entre ellas, se distinguen tres tipos:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo de respuesta</th>
+                <th>Modelo</th>
+                <th>Ejemplo del temario</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Binaria</strong> $(0, 1)$</td>
+                <td>Regresión logística <strong>dicotómica (binomial)</strong></td>
+                <td>Disponer o no de segundo coche; tener o no internet en el hogar.</td>
+              </tr>
+              <tr>
+                <td><strong>Múltiple no ordenada</strong> $(0, 1, \dots, M)$</td>
+                <td>Regresión logística <strong>multinomial</strong></td>
+                <td>Medio o tipo de mercado; elecciones sin jerarquía natural.</td>
+              </tr>
+              <tr>
+                <td><strong>Múltiple ordenada</strong> $(0, 1, \dots, M)$</td>
+                <td>Regresión logística <strong>ordinal</strong></td>
+                <td>Número de compras por internet ($0$, $1\text{–}5$, $6+$); ámbito de empresa (local, regional, nacional, UE, mundial).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="modelo-binomial">1. Modelo de regresión logística binomial (Modelo <em>logit</em>)</h2>
+        <p>
+          El punto de partida es la <strong>razón de probabilidades</strong> (también llamada <em>razón de momios</em>, <em>razón de oportunidades</em>, <em>riesgo</em> u <strong>odds ratio</strong>), definida como el cociente entre la probabilidad de que ocurra el suceso ($p$) y la de que no ocurra ($1-p$):
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Razón de probabilidades (odds) · Modelo logit · Probabilidad despejada</span>
+          $$\text{Odds} = \frac{p}{1 - p}$$
+          $$\ln\!\left(\frac{p}{1 - p}\right) = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_k X_k \qquad \Longleftrightarrow \qquad \frac{p}{1 - p} = e^{\beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k}$$
+          $$p = \frac{e^{\beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k}}{1 + e^{\beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k}} = \frac{A}{1 + A}$$
+        </div>
+
+        <div class="callout callout-intuition">
+          <div class="callout-title">💡 Intuición de los <em>odds</em></div>
+          <p>
+            Si un suceso tiene probabilidad $p = 0{,}6$, su razón de probabilidades es $\frac{0{,}6}{1-0{,}6} = 1{,}5$: es <strong>1,5 veces más probable que ocurra que el que no ocurra</strong>. Otro ejemplo clásico: cuando el telescopio Hubble cae fuera de control, un riesgo de $1/330$ supera con creces el límite aceptable de la NASA ($1/10\,000$).
+          </p>
+        </div>
+
+        <!-- SECCIÓN 2 -->
+        <h2 id="significado-parametros">2. Significado de los parámetros ($e^{\beta_i}$ y signo de $\beta_i$)</h2>
+        <p>
+          Interpretar numéricamente un $\beta_i$ exige leer simultáneamente un logaritmo de una razón de probabilidades y una exponencial. En la práctica, el <strong>signo de $\beta_i$</strong> suele ser lo más informativo:
+        </p>
+        <ul>
+          <li>Si <strong>$\beta_i \gt 0 \iff e^{\beta_i} \gt 1$</strong>: la razón de probabilidades y la probabilidad $p$ del evento <strong>aumentan</strong>.</li>
+          <li>Si <strong>$\beta_i \lt 0 \iff e^{\beta_i} \lt 1$</strong>: la razón de probabilidades y la probabilidad $p$ del evento <strong>disminuyen</strong>.</li>
+        </ul>
+        <p>Al igual que en regresión lineal, el modelo puede ser <strong>lineal</strong>, <strong>cuadrático</strong> ($X_1^2$) o con <strong>interacción</strong> ($X_1 X_2$).</p>
+
+        <h3 id="ejemplo-internet-interp">Ejemplo principal: Acceso a Internet (Encuesta INE 2015)</h3>
+        <p>
+          Queremos modelar si un hogar tiene internet (<code>VIV_INTERNET</code>) en función de la edad centrada en 40 años (<code>EDAD40 = EDAD − 40</code>), la presencia de hijos menores de 16 años (<code>MEN16</code>) y su interacción:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Modelo con interacción y separación en dos grupos</span>
+          $$\ln\!\left(\frac{p}{1 - p}\right) = \beta_0 + \beta_1 \text{EDAD40} + \beta_2 \text{MEN16} + \beta_3 \text{EDAD40}\cdot\text{MEN16}$$
+          $$\begin{aligned}
+          \text{MEN16} = 0 \text{ (sin menores)}: \quad &amp; \frac{p}{1-p} = e^{2{,}2009}\, e^{-0{,}0768\cdot\text{EDAD40}} \\
+          \text{MEN16} = 1 \text{ (con menores)}: \quad &amp; \frac{p}{1-p} = e^{(2{,}2009 + 0{,}4490)}\, e^{(-0{,}0768 + 0{,}0760)\cdot\text{EDAD40}}
+          \end{aligned}$$
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Término</th>
+                <th>Valor en el ejemplo</th>
+                <th>Significado económico / estadístico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>$e^{\beta_0}$</strong></td>
+                <td>$e^{2{,}2009519} = 9{,}0336$</td>
+                <td>Con 40 años y <em>sin menores</em>, la ratio de tener internet frente a no tener es 9,03.</td>
+              </tr>
+              <tr>
+                <td><strong>$e^{\beta_1}$</strong></td>
+                <td>$e^{-0{,}076822} = 0{,}9261$ ($\beta_1 \lt 0$)</td>
+                <td>Sin menores, cada año extra multiplica la ratio por 0,9261 (&lt; 1, por lo que la probabilidad <strong>disminuye</strong>).</td>
+              </tr>
+              <tr>
+                <td><strong>$e^{\beta_2}$</strong></td>
+                <td>$e^{0{,}449008} = 1{,}5668$ ($\beta_2 \gt 0$)</td>
+                <td>Con 40 años, tener hijos menores multiplica la ratio por 1,5668 (la probabilidad <strong>aumenta</strong>).</td>
+              </tr>
+              <tr>
+                <td><strong>$\beta_3$ / $e^{\beta_3}$</strong></td>
+                <td>$\beta_3 = +0{,}076066$ ($e^{\beta_3} = 1{,}0790$)</td>
+                <td><strong>Compensa el efecto negativo de la edad</strong> cuando hay menores: $-0{,}0768 + 0{,}0760 \approx 0$ (curva casi plana).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-note">
+          <div class="callout-title">🔧 Erratas menores detectadas en las diapositivas</div>
+          <p>
+            En las diapositivas 5 y 33 aparece escrito <code>-0,00768</code> en la ecuación azul, aunque el valor real de la tabla Statgraphics es <strong><code>-0,076822425</code></strong> (con un cero menos). Asimismo, en la diapositiva 34 la fila de $e^{\beta_3}$ mezcla $\beta_2$ en la fórmula; la pendiente correcta con menores es $\beta_1 + \beta_3 = -0{,}0768 + 0{,}0760$ (como muestra la diapositiva 35).
+          </p>
+        </div>
+
+        <!-- Visualización 1: Curvas Logit Interactivas -->
+        <div id="logit-curve-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 3.A</span>
+              <div class="visual-title">Curvas logísticas $p(\text{EDAD})$ con y sin hijos menores (INE 2015)</div>
+              <p class="visual-desc">Reproduce las curvas en S del ejemplo real: observa cómo sin menores cae la probabilidad con la edad, mientras que con menores ($\beta_1 + \beta_3 \approx 0$) permanece casi plana.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group"><label for="lg-b0">$\beta_0$:</label><input id="lg-b0" type="range" min="0" max="4" step="0.05" value="2.20"><span id="lg-b0-val" class="val-pill">2.20</span></div>
+            <div class="control-group"><label for="lg-b1">$\beta_1$:</label><input id="lg-b1" type="range" min="-0.15" max="0.05" step="0.005" value="-0.077"><span id="lg-b1-val" class="val-pill">-0.077</span></div>
+            <div class="control-group"><label for="lg-b2">$\beta_2$:</label><input id="lg-b2" type="range" min="-1" max="2" step="0.05" value="0.45"><span id="lg-b2-val" class="val-pill">0.45</span></div>
+            <div class="control-group"><label for="lg-b3">$\beta_3$:</label><input id="lg-b3" type="range" min="-0.05" max="0.15" step="0.005" value="0.076"><span id="lg-b3-val" class="val-pill">0.076</span></div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1;">
+              <label for="lg-age">Edad consultada:</label>
+              <input id="lg-age" type="range" min="16" max="95" step="1" value="37" style="flex:1; max-width:260px;">
+              <span id="lg-age-val" class="val-pill">37 años</span>
+            </div>
+            <button id="lg-reset" type="button" class="btn btn-primary">Restaurar estimación INE 2015</button>
+          </div>
+
+          <div class="canvas-wrap"><canvas id="lg-canvas"></canvas></div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">$p$ (MEN16=0)</span><span id="lg-kpi-p0" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$p$ (MEN16=1)</span><span id="lg-kpi-p1" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">OR $e^{\beta_1}$ (año)</span><span id="lg-kpi-or1" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">OR $e^{\beta_2}$ (40 años)</span><span id="lg-kpi-or2" class="kpi-value">—</span></div>
+          </div>
+          <div id="lg-note" class="live-note"></div>
+        </div>
+
+        <!-- SECCIÓN 3 -->
+        <h2 id="maxima-verosimilitud">3. Estimación por Máxima Verosimilitud (MV)</h2>
+        <p>
+          En regresión logística no se estima por MCO, sino por <strong>Máxima Verosimilitud (MV)</strong>: elegimos los parámetros $\theta$ que maximizan la probabilidad $V$ de haber observado los datos de la muestra (o, por comodidad de cálculo, su logaritmo $\ln V$):
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Verosimilitud y log-verosimilitud · Aplicación logística</span>
+          $$V(\theta \mid y_1, \dots, y_n) = \prod_{i=1}^n f(y_i \mid \theta) \qquad ; \qquad \ln V(\theta \mid y_1, \dots, y_n) = \sum_{i=1}^n \ln\!\left(f(y_i \mid \theta)\right)$$
+          $$V(\beta \mid Y_1, \dots, Y_n) = \prod_{i=1}^n p(X_i)^{Y_i}\bigl(1 - p(X_i)\bigr)^{1-Y_i}$$
+          <p class="formula-note"><em>Nota:</em> En las diapositivas 27 y 31 aparece un símbolo $\prod$ en la fórmula de $\ln V$; al tomar logaritmos de un producto, la notación correcta es un sumatorio $\sum$.</p>
+        </div>
+
+        <h3 id="ejemplo-chincheta">Ejemplo de la chincheta (Rafael Romero)</h3>
+        <p>
+          Lanzamos una chincheta 3 veces y sale <code>{arriba, arriba, abajo}</code>. Si $p$ es la probabilidad de quedar boca arriba, la verosimilitud es $V(p) = p^2(1-p)$:
+        </p>
+        <ul>
+          <li><strong>Exploración discreta (pasos de 0,1):</strong> $p=0{,}1\to 0{,}009$, ..., $p=0{,}6\to 0{,}144$, <strong>$p=0{,}7\to 0{,}147$</strong>, $p=0{,}8\to 0{,}128$, $p=0{,}9\to 0{,}081$.</li>
+          <li><strong>Cálculo exacto derivando $\ln V$:</strong> $\ln(V) = 2\ln(p) + \ln(1-p) \implies \dfrac{d\ln(V)}{dp} = \dfrac{2}{p} - \dfrac{1}{1-p} = 0 \implies \hat{p}_{MV} = \dfrac{2}{3} \approx 0{,}667$.</li>
+        </ul>
+
+        <!-- Visualización 2: Laboratorio Máxima Verosimilitud -->
+        <div id="likelihood-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 3.B</span>
+              <div class="visual-title">Maximización de la verosimilitud (ejemplo de la chincheta)</div>
+              <p class="visual-desc">Cambia el número de lanzamientos <em>arriba</em> / <em>abajo</em> y desplaza el candidato $p$ para ver que $V(p)$ y $\ln V(p)$ alcanzan su máximo en el mismo punto $\hat{p} = k/n$.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group"><label for="mv-k">Arriba ($k$):</label><input id="mv-k" type="range" min="1" max="8" step="1" value="2"><span id="mv-k-val" class="val-pill">2</span></div>
+            <div class="control-group"><label for="mv-f">Abajo ($n-k$):</label><input id="mv-f" type="range" min="1" max="8" step="1" value="1"><span id="mv-f-val" class="val-pill">1</span></div>
+            <div class="control-group"><label for="mv-p">Candidato $p$:</label><input id="mv-p" type="range" min="0.05" max="0.95" step="0.01" value="0.70"><span id="mv-p-val" class="val-pill">0.70</span></div>
+            <label class="control-group" style="cursor:pointer;"><input id="mv-log" type="checkbox"><span>Mostrar $\ln V(p)$</span></label>
+          </div>
+
+          <div class="canvas-wrap"><canvas id="mv-canvas"></canvas></div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">Óptimo MV ($\hat{p} = k/n$)</span><span id="mv-kpi-mle" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$V(p)$ candidato</span><span id="mv-kpi-v" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$\ln V(p)$ candidato</span><span id="mv-kpi-lnv" class="kpi-value">—</span></div>
+          </div>
+        </div>
+
+        <h3 id="estimacion-statgraphics">Salida MV e intervalos de confianza al 95% (Acceso a Internet)</h3>
+        <div class="stat-output">
+          <div class="stat-output-title">Logistic Regression - VIV_INTERNET (Maximum Likelihood)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Parámetro</th>
+                <th>Estimación</th>
+                <th>Error Estándar</th>
+                <th>Odds Ratio</th>
+                <th>IC 95% Inferior</th>
+                <th>IC 95% Superior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CONSTANT</td><td>2,2009519</td><td>0,04597987</td><td>—</td><td>2,1108329</td><td>2,291071</td></tr>
+              <tr><td>(EDAD−40)</td><td>−0,076822425</td><td>0,0016449028</td><td>0,92605428</td><td>−0,080046382</td><td>−0,073598469</td></tr>
+              <tr><td>MEN16</td><td>0,44900813</td><td>0,078628965</td><td>1,5667574</td><td>0,2948979</td><td>0,60311837</td></tr>
+              <tr><td>(EDAD−40)*MEN16</td><td>0,07606604</td><td>0,0064896574</td><td>1,0790338</td><td>0,063346521</td><td>0,088785559</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SECCIÓN 4 -->
+        <h2 id="pruebas-hipotesis">4. Pruebas de hipótesis sobre los parámetros</h2>
+        <p>Conceptual y estructuralmente equivalen a los contrastes de regresión lineal, pero basados en la <strong>desviación ($-2\ln V$)</strong> y distribuciones $\chi^2$ y $N(0,1)$:</p>
+
+        <h3 id="analisis-desviacion">4.1 Prueba global del modelo (Análisis de la Desviación)</h3>
+        <p>Contrasta $H_0: \beta_i = 0 \; \forall\, i \ge 1$ (el modelo no es adecuado) frente a $H_1:$ al menos un $\beta_i \neq 0$.</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fuente</th>
+                <th>Desviación</th>
+                <th>gl</th>
+                <th>P-Valor</th>
+                <th>Interpretación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Modelo</strong></td>
+                <td>$D_{\text{mod}} = D_{\text{tot}} - D_{\text{res}}$ (ej. $4971{,}65$)</td>
+                <td>$k$ ($3$)</td>
+                <td>$p_{\text{mod}}$ ($0{,}0000$)</td>
+                <td>Si $p_{\text{mod}} \lt \alpha$, el modelo es <strong>globalmente significativo</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Residuo</strong></td>
+                <td>$D_{\text{res}}$ (ej. $13649{,}07$)</td>
+                <td>$n-1-k$ ($15476$)</td>
+                <td>$p_{\text{res}}$ ($1{,}0000$)</td>
+                <td>Si $p_{\text{res}} \gt \alpha$, no se puede proponer un modelo mejor con estas variables (desviación equivalente al modelo perfecto).</td>
+              </tr>
+              <tr>
+                <td><strong>Total (corr.)</strong></td>
+                <td>$D_{\text{tot}}$ (ej. $18620{,}72$)</td>
+                <td>$n-1$ ($15479$)</td>
+                <td>—</td>
+                <td>Desviación del modelo solo con constante.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="wald">4.2 Test de Wald (individual)</h3>
+        <p>Contrasta $H_0: \beta_i = 0$ frente a $H_1: \beta_i \neq 0$ dividiendo cada estimación por su error típico:</p>
+        <div class="formula-box">
+          <span class="formula-label">Estadístico de Wald</span>
+          $$z_{\text{calc}} = \frac{b_i}{s_{b_i}} \sim N(0,1) \qquad \text{Se rechaza } H_0 \text{ si } |z_{\text{calc}}| \gt z^{\alpha/2} \text{ (1,96 al 5\%)}$$
+        </div>
+        <p>En Acceso a Internet todos son muy significativos: <code>const</code> ($|z|=47{,}87$), <code>EDAD40</code> ($46{,}70$), <code>MEN16</code> ($5{,}71$) y <code>EDAD40*MEN16</code> ($11{,}72$), todos $\gt 1{,}96$.</p>
+
+        <h3 id="razon-verosimilitud">4.3 Test de la Razón de Verosimilitud Generalizada (RV)</h3>
+        <p>Permite contrastar tanto si un parámetro individual vale cero como <strong>$r$ restricciones lineales</strong> entre parámetros:</p>
+        <div class="formula-box">
+          <span class="formula-label">Cociente $rv$ y aproximación $\chi^2_r$</span>
+          $$rv = \frac{\max(V_{\text{modelo restringido}})}{\max(V_{\text{modelo no restringido}})} \qquad \Longrightarrow \qquad -2\ln(rv) = D_{\text{res(restringido)}} - D_{\text{res(no restringido)}} \sim \chi_r^2$$
+          <p class="formula-note">Si $-2\ln(rv) \le \chi^{2\,\alpha}_{r}$ (o Valor-P $\ge \alpha$), se aceptan las restricciones propuestas.</p>
+        </div>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Ejemplo resuelto: ¿con hijos menores influye la edad?</div>
+          <p>
+            Si <code>MEN16 = 1</code>, la pendiente de <code>EDAD40</code> es $\beta_1 + \beta_3$. Planteamos $H_0: \beta_1 + \beta_3 = 0$ ($\beta_3 = -\beta_1$). Sustituyendo en el modelo se obtiene el restringido:
+            $$\ln\!\left(\frac{p}{1-p}\right) = \beta_0 + \beta_2 \text{MEN16} + \beta_1 \text{EDAD40}\cdot(1 - \text{MEN16})$$
+            Como $-2\ln(rv) = 13649{,}068 - 13649{,}068 = 0 \lt \chi^2_{1;\, 0{,}05} = 3{,}84$, <strong>se acepta $H_0$</strong>: cuando hay hijos menores de 16 años, la edad no reduce la probabilidad de tener internet.
+          </p>
+        </div>
+
+        <!-- SECCIÓN 5 -->
+        <h2 id="bondad-ajuste-logistica">5. Parámetros de bondad del ajuste</h2>
+        <div class="callout callout-trap">
+          <div class="callout-title">⚠️ Regla clave en regresión logística</div>
+          <p>
+            En un modelo logístico la bondad del ajuste es secundaria. <strong>Lo verdaderamente importante es la significación estadística de las variables explicativas y el signo de los parámetros que las acompañan.</strong>
+          </p>
+        </div>
+
+        <h3 id="matriz-confusion">5.1 Matriz de confusión, punto de corte y métricas</h3>
+        <p>Fijado un <strong>punto de corte</strong> ($p_{\text{puntocorte}}$), clasificamos a un individuo como $Y=1$ si su probabilidad predicha cumple $p \ge p_{\text{puntocorte}}$. Con ello se construye la matriz de confusión ($VP, FN, FP, VN$, total $N$):</p>
+        <div class="formula-box">
+          <span class="formula-label">Métricas derivadas de la matriz de confusión</span>
+          $$\text{Precisión} = \frac{VP + VN}{N} \qquad ; \qquad \text{Error} = \frac{FP + FN}{N}$$
+          $$\text{Sensibilidad} = \frac{VP}{VP + FN} \qquad ; \qquad \text{Especificidad} = \frac{VN}{FP + VN} \qquad ; \qquad F_1 = \frac{2\cdot VP}{2\cdot VP + FP + FN}$$
+        </div>
+
+        <!-- Visualización 3: Punto de corte y matriz de confusión -->
+        <div id="cutoff-confusion-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 3.C</span>
+              <div class="visual-title">Punto de corte (<em>cutoff</em>) y matriz de confusión (INE 2015)</div>
+              <p class="visual-desc">Mueve el punto de corte entre $0{,}00$ y $1{,}00$ usando la tabla real de Statgraphics para ver el compromiso entre sensibilidad (<em>TRUE</em>) y especificidad (<em>FALSE</em>). El máximo global se alcanza en <strong>0,50 (83,22%)</strong>.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1;">
+              <label for="cf-cutoff">Punto de corte:</label>
+              <input id="cf-cutoff" type="range" min="0" max="1" step="0.05" value="0.50" style="flex:1; max-width:340px;">
+              <span id="cf-cutoff-val" class="val-pill">0.50</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap"><canvas id="cf-canvas"></canvas></div>
+
+          <div class="table-wrap" style="margin-top:0.85rem; margin-bottom:0.65rem;">
+            <table class="matrix-grid">
+              <thead>
+                <tr>
+                  <th>Real \ Predicho</th>
+                  <th>Predicho = 1 (Internet)</th>
+                  <th>Predicho = 0 (Sin internet)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Real = 1 (11.003)</th>
+                  <td class="cm-good">VP = <span id="cf-vp">9936</span></td>
+                  <td class="cm-bad">FN = <span id="cf-fn">1067</span></td>
+                </tr>
+                <tr>
+                  <th>Real = 0 (4.477)</th>
+                  <td class="cm-bad">FP = <span id="cf-fp">1836</span></td>
+                  <td class="cm-good">VN = <span id="cf-vn">2641</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">Precisión</span><span id="cf-kpi-prec" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Error</span><span id="cf-kpi-err" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Sensibilidad</span><span id="cf-kpi-sens" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Especificidad</span><span id="cf-kpi-spec" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Medida-$F$</span><span id="cf-kpi-f1" class="kpi-value">—</span></div>
+          </div>
+          <p class="formula-note" style="margin-top:0.5rem;">
+            <em>Nota de transparencia:</em> en <code>cutoff = 0,50</code> la matriz muestra exactamente los recuentos de la diapositiva 55 ($N = 15\,480$); la curva y los porcentajes proceden literalmente de la tabla de la diapositiva 56.
+          </p>
+        </div>
+
+        <h3 id="pseudo-r2">5.2 Pseudo-$R^2$ de McFadden</h3>
+        <div class="formula-box">
+          <span class="formula-label">Pseudo-$R^2$ y versión ajustada</span>
+          $$R^2 = \frac{D_{\text{modelo}}}{D_{\text{total}}} \qquad ; \qquad R^2_{\text{adj}} = \frac{D_{\text{modelo}} - 2(k + 1)}{D_{\text{total}}}$$
+          <p class="formula-note">
+            <strong>No es un porcentaje de varianza explicada</strong> (de ahí «pseudo»). Como regla práctica, un valor <strong>entre $0{,}2$ y $0{,}4$</strong> indica un <strong>«buen modelo»</strong>. En Acceso a Internet: $R^2 = 26{,}6996\%$ ($R^2_{\text{adj}} = 26{,}6566\%$).
+          </p>
+        </div>
+
+        <!-- SECCIÓN 6 -->
+        <h2 id="validacion-grafica-logistica">6. Validación gráfica del modelo logístico</h2>
+        <p>
+          Aunque la regresión logística no lleva un término de error explícito, tras estimar $\hat{p}_i$ pueden calcularse dos tipos de residuos que <strong>convergen a uno solo cuando la muestra es grande</strong>:
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Residuos de desviación y de Pearson</span>
+          $$dev_i = \pm\sqrt{-2\bigl(Y_i \ln(\hat{p}_i) + (1 - Y_i)\ln(1 - \hat{p}_i)\bigr)} \qquad ; \qquad r_i = \frac{y_i - \hat{p}_i}{\sqrt{\hat{p}_i(1 - \hat{p}_i)}}$$
+        </div>
+        <p>
+          Al graficarlos frente a $\hat{p}_i$, el número de fila o cada variable explicativa, es normal que aparezcan <strong>dos bandas diferenciadas</strong> (una superior correspondiente a las observaciones con $Y=1$ y otra inferior para las de $Y=0$).
+        </p>
+
+        <!-- SECCIÓN 7 -->
+        <h2 id="prediccion-logistica">7. Predicción e intervalos de confianza</h2>
+        <p>
+          Al sustituir los valores de interés en la ecuación lineal obtenemos $\text{pred} = b_0 + b_1 X_1 + \cdots + b_k X_k$ y su error estándar $\text{err.pred}$. La probabilidad estimada y su intervalo de confianza al 95% (siempre acotado en $(0,1)$) son:
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Probabilidad predicha e IC 95%</span>
+          $$P(Y \mid X) = \frac{e^{\text{pred}}}{1 + e^{\text{pred}}} \qquad ; \qquad IC_{95\%} = \left[\frac{e^{\text{pred} - 1{,}96\,\text{err.pred}}}{1 + e^{\text{pred} - 1{,}96\,\text{err.pred}}} \;,\; \frac{e^{\text{pred} + 1{,}96\,\text{err.pred}}}{1 + e^{\text{pred} + 1{,}96\,\text{err.pred}}}\right]$$
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Perfil evaluado (diapositivas 10 y 63)</th>
+                <th>Prob. ajustada</th>
+                <th>LC Inferior 95%</th>
+                <th>LC Superior 95%</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Hogar de 37 años <strong>con hijos</strong> menores de 16 años</td><td><strong>0,934148</strong></td><td>0,925526</td><td>0,941835</td></tr>
+              <tr><td>Hogar de 37 años <strong>sin hijos</strong> menores de 16 años</td><td><strong>0,919192</strong></td><td>0,911554</td><td>0,926224</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          En términos cualitativos, el perfil con <strong>mayor</strong> probabilidad de acceso a internet son los hogares <em>con hijos menores y encabezados por personas jóvenes</em>; el de <strong>menor</strong> probabilidad, los hogares <em>sin hijos menores y encabezados por personas mayores</em>.
+        </p>
+
+        <!-- SECCIÓN 8 -->
+        <h2 id="stepwise-logistica">8. Regresión paso a paso (<em>Forward</em>) y modelo de orden 2</h2>
+        <p>
+          Cuando hay muchas candidatas (variables principales, potencias e interacciones), se aplica <strong>regresión paso a paso por introducción (<em>forward</em>)</strong>: se parte de un modelo sin explicativas y en cada paso se añade la variable que produce la mayor disminución de la desviación (<strong>menor P-Valor</strong>), deteniéndose cuando ninguna variable adicional cumple <code>P-to-enter</code> (ej. $0{,}05$) ni ninguna debe salir por <code>P-to-remove</code> ($0{,}05$).
+        </p>
+        <p>
+          En la ampliación del caso <strong>INE 2015 ($n = 12\,005$ respuestas válidas)</strong> con <code>EDAD40</code>, <code>SEXO</code> ($0$ mujer, $1$ hombre), <code>MEN16</code> ($1$ sin hijos, $0$ con hijos) e <code>INGHOG</code> (5 tramos → 4 ficticias, referencia $\ge 3000$ €), el modelo final seleccionado de segundo orden logra un <strong>pseudo-$R^2$ de McFadden de 37,69%</strong> ($R^2_{\text{adj}} = 37{,}51\%$) y todos sus bloques son altamente significativos en el <em>Likelihood Ratio Test</em> (<code>EDAD-40</code>, <code>INGHOG</code>, <code>SEXO</code>, <code>(EDAD-40)^2</code>, <code>(EDAD-40)*MEN16</code> e <code>INGHOG*MEN16</code>; todos con $p \le 0{,}0003$).
+        </p>
+
+        <div class="stat-output">
+          <div class="stat-output-title">Resumen de conclusiones del modelo ampliado (n = 12.005)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Factor</th>
+                <th>Coeficientes clave</th>
+                <th>Conclusión práctica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>MEN16</strong> (ref. sin hijos)</td>
+                <td>No entra sola, solo en interacciones</td>
+                <td>La presencia de menores matiza los efectos de la edad y de los ingresos.</td>
+              </tr>
+              <tr>
+                <td><strong>EDAD y EDAD²</strong></td>
+                <td>$-0{,}0543$ / $-0{,}00043$ / $+0{,}0546$ (sin hijos)</td>
+                <td>La probabilidad cae de forma acelerada con la edad; tener menores compensa el efecto.</td>
+              </tr>
+              <tr>
+                <td><strong>SEXO</strong> (ref. hombres)</td>
+                <td><code>SEXO=0</code>: $+0{,}1926$</td>
+                <td>Si la sustentadora es mujer, la probabilidad de tener internet es mayor.</td>
+              </tr>
+              <tr>
+                <td><strong>INGHOG e ING·MEN16</strong></td>
+                <td>$-3{,}81, -2{,}62, -1{,}50, -0{,}60$ (sin menores)</td>
+                <td>A más renta, mayor probabilidad; las interacciones positivas acentúan el efecto si hay menores.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="tema-2-5.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">2.5. Validación y Selección de Modelos</span>
+          </a>
+          <a class="pager-link next" href="index.html">
+            <span class="pager-dir">Volver al inicio →</span>
+            <span class="pager-title">Portada y mapa del curso</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
