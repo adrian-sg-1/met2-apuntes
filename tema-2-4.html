@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.4. Heterocedasticidad y Autocorrelación (Perturbaciones No Esféricas) — Tema 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice del Tema</button>
+    <span style="font-weight:700; font-size:0.95rem;">2.4 · Perturbaciones No Esféricas</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link active" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Tema 2</a>
+            <span>›</span>
+            <span class="badge">Apartado 2.4</span>
+          </div>
+          <h1>2.4. Heterocedasticidad y Autocorrelación (Perturbaciones No Esféricas)</h1>
+          <p class="lead">
+            Qué ocurre cuando fallan la homocedasticidad o la incorrelación de los errores: por qué MCO deja de ser válido para hacer contrastes, cómo diagnosticar ambos problemas en gretl o Statgraphics y cómo corregirlos con MCG, MCP, Cochrane-Orcutt, Prais-Winsten o errores robustos.
+          </p>
+        </header>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="modelo-generalizado">1. El modelo lineal generalizado y las perturbaciones no esféricas</h2>
+
+        <h3 id="matriz-omega">1.1 Matriz de varianzas-covarianzas de la perturbación ($\Omega$)</h3>
+        <p>
+          En el modelo clásico $Y = X\beta + U$, la homocedasticidad ($\text{Var}(U_i) = \sigma^2$) y la incorrelación ($\text{Cov}(U_i, U_j) = 0$ si $i \neq j$) se resumen diciendo que las perturbaciones son <strong>esféricas</strong>:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Perturbaciones esféricas vs. Modelo Lineal Generalizado</span>
+          $$\Omega = E(UU') = \begin{pmatrix} \sigma^2 &amp; 0 &amp; \cdots &amp; 0 \\ 0 &amp; \sigma^2 &amp; \cdots &amp; 0 \\ \vdots &amp; \vdots &amp; \ddots &amp; \vdots \\ 0 &amp; 0 &amp; \cdots &amp; \sigma^2 \end{pmatrix} = \sigma^2 I_n$$
+        </div>
+
+        <p>Cuando falla alguno de estos dos supuestos entramos en el <strong>Modelo Lineal Generalizado</strong>, donde $\Omega = \sigma^2 V$ con $V \neq I_n$:</p>
+        <ul>
+          <li><strong>Heterocedasticidad pura:</strong> la diagonal principal cambia ($\sigma_i^2 \neq \sigma_j^2$), pero fuera de la diagonal todo sigue siendo cero.</li>
+          <li><strong>Autocorrelación pura:</strong> la diagonal principal es constante ($\sigma^2$), pero aparecen covarianzas distintas de cero fuera de ella ($\text{Cov}(U_t, U_{t-s}) \neq 0$).</li>
+        </ul>
+
+        <h3 id="consecuencias-mco">1.2 Consecuencias de estimar por MCO bajo perturbaciones no esféricas</h3>
+        <p>Esta es una de las preguntas teóricas más repetidas en examen. Si aplicamos MCO ($b = (X'X)^{-1}X'Y$) ignorando que $\Omega = \sigma^2 V \neq \sigma^2 I_n$:</p>
+        <ol>
+          <li><strong>Insesgadez y consistencia (SE MANTIENEN):</strong> siempre que las $X$ sean exógenas ($E(U \mid X) = 0$), el estimador MCO sigue siendo lineal, insesgado ($E(b) = \beta$) y consistente ($\text{plim}(b) = \beta$).</li>
+          <li><strong>Eficiencia (SE PIERDE):</strong> deja de cumplirse el Teorema de Gauss-Markov. MCO ya no es ELIO (no tiene varianza mínima).</li>
+          <li><strong>Invalidez de la inferencia (EL PROBLEMA MÁS GRAVE):</strong> la fórmula habitual $\widehat{V}(b_{MCO}) = \hat{\sigma}^2(X'X)^{-1}$ está <strong>sesgada</strong> frente a la verdadera varianza de MCO:
+            $$V(b_{MCO}) = \sigma^2 (X'X)^{-1} X' V X (X'X)^{-1} \neq \sigma^2 (X'X)^{-1}$$
+            En consecuencia, los errores estándar ($s_{b_i}$), los estadísticos $t$, los $F$ y los intervalos de confianza de MCO son <strong>incorrectos</strong>.
+          </li>
+        </ol>
+
+        <h3 id="solucion-mcg">1.3 Solución óptima: Mínimos Cuadrados Generalizados (MCG / Aitken)</h3>
+        <p>
+          Como $V$ es simétrica definida positiva, existe $P$ no singular tal que $P'P = V^{-1}$. Al premultiplicar $Y = X\beta + U$ por $P$, obtenemos el modelo transformado $Y^* = X^*\beta + U^*$ cuyas perturbaciones $U^* = PU$ vuelven a ser esféricas ($\text{Var}(U^*) = \sigma^2 I_n$). Aplicando MCO a ese modelo transformado se obtiene el <strong>estimador MCG (de Aitken)</strong>:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Estimador MCG y su matriz de covarianzas exacta</span>
+          $$\hat{\beta}_{MCG} = (X'V^{-1}X)^{-1} X'V^{-1}Y \qquad \text{con} \qquad V(\hat{\beta}_{MCG}) = \sigma^2 (X'V^{-1}X)^{-1}$$
+          <p class="formula-note">$\hat{\beta}_{MCG}$ recupera la eficiencia (vuelve a ser ELIO) y hace exactos todos los contrastes $t$ y $F$.</p>
+        </div>
+
+        <!-- SECCIÓN 2: HETEROCEDASTICIDAD -->
+        <h2 id="heterocedasticidad">2. Bloque I: Heterocedasticidad ($\text{Var}(U_i) = \sigma_i^2$)</h2>
+
+        <h3 id="causas-hetero">2.1 Concepto y causas habituales</h3>
+        <p>
+          Hay heterocedasticidad cuando la varianza de los errores cambia de una observación a otra. Es típica de <strong>datos de corte transversal</strong> (empresas, familias, regiones) y suele deberse a:
+        </p>
+        <ul>
+          <li><strong>Efecto escala:</strong> las unidades grandes tienen más margen de variación (el ahorro de familias ricas oscila mucho más que el de familias con rentas bajas).</li>
+          <li><strong>Agregación de datos o aprendizaje:</strong> promediar grupos de distinto tamaño o mejorar la precisión de medida con la práctica.</li>
+          <li><strong>Mala especificación funcional:</strong> omitir una variable importante o ajustar una recta a una relación curva.</li>
+        </ul>
+
+        <h3 id="contrastes-hetero">2.2 Contrastes de detección de heterocedasticidad</h3>
+        <p>Todos contrastan $H_0: \sigma_1^2 = \sigma_2^2 = \cdots = \sigma_n^2 = \sigma^2$ (homocedasticidad) frente a $H_1:$ no todas las $\sigma_i^2$ son iguales.</p>
+
+        <ol>
+          <li><strong>Análisis gráfico:</strong> representar $e_i$ o $e_i^2$ frente a $\hat{Y}_i$ o cada $X_{ji}$. Una nube en forma de <strong>embudo o megáfono</strong> delata heterocedasticidad.</li>
+          <li><strong>Contraste de Goldfeld-Quandt</strong> (cuando la varianza crece o decrece monótonamente con una $X_j$):
+            <ul>
+              <li>Ordenar las $n$ observaciones de menor a mayor según $X_j$.</li>
+              <li>Eliminar $c$ observaciones centrales ($c \approx 20\%$ de $n$) para acentuar la diferencia entre extremos.</li>
+              <li>Estimar dos regresiones MCO independientes con las $n_1 = \frac{n-c}{2}$ primeras y las $n_2 = \frac{n-c}{2}$ últimas observaciones, obteniendo $SCR_1$ y $SCR_2$.</li>
+              <li>Colocar en el numerador el grupo con mayor varianza esperada:
+                $$F_{calc} = \frac{SCR_2 / (n_2 - k - 1)}{SCR_1 / (n_1 - k - 1)} = \frac{CMR_2}{CMR_1} \sim F_{n_2-k-1,\, n_1-k-1}$$
+                Si $F_{calc} \gt F^{\alpha}_{gl_2, gl_1}$ (o $\text{Valor-P} \lt \alpha$), se rechaza $H_0$ y hay heterocedasticidad.
+              </li>
+            </ul>
+          </li>
+          <li><strong>Contraste de Breusch-Pagan-Godfrey (LM):</strong> regresa $e_i^2$ frente a las $p$ variables sospechosas:
+            $$e_i^2 = \gamma_0 + \gamma_1 X_{1i} + \cdots + \gamma_p X_{pi} + v_i \qquad \Longrightarrow \qquad LM = n \cdot R_{\text{aux}}^2 \sim \chi_p^2$$
+            Si $LM \gt \chi_{p;\alpha}^2$ (o $\text{Valor-P} \lt \alpha$), hay heterocedasticidad.
+            <div class="callout callout-intuition">
+              <div class="callout-title">💡 Nota sobre gretl</div>
+              <p>gretl muestra también la versión $F = \dfrac{R_{\text{aux}}^2 / p}{(1 - R_{\text{aux}}^2)/(n - p - 1)} \sim F_{p,\, n-p-1}$.</p>
+            </div>
+          </li>
+          <li><strong>Contraste de White</strong> (el más general; no requiere saber qué variable ni qué forma provoca el problema):
+            <ul>
+              <li>Regresa $e_i^2$ frente a los regresores originales ($X_j$), sus cuadrados ($X_j^2$) y sus productos cruzados ($X_j X_l$ para $j \lt l$). <em>(Si hay variables ficticias dicotómicas $D_j$, no se incluye $D_j^2$ porque $D_j^2 = D_j$).</em></li>
+              <li>Con $p$ regresores auxiliares (sin contar la constante): $LM = n \cdot R_{\text{aux}}^2 \sim \chi_p^2$.</li>
+            </ul>
+            <div class="callout callout-trap">
+              <div class="callout-title">⚠️ Advertencia de interpretación sobre White</div>
+              <p>El test de White es tan general que también puede rechazar $H_0$ cuando el modelo tiene una <strong>mala especificación funcional</strong> (por ejemplo, si falta un término cuadrático $X^2$).</p>
+            </div>
+          </li>
+          <li><strong>Contrastes de Park y de Glejser</strong> (frecuentes en ejercicios teóricos):
+            <ul>
+              <li><strong>Test de Park:</strong> estima $\ln(e_i^2) = \gamma_0 + \gamma_1 \ln(X_i) + v_i$ y contrasta $H_0: \gamma_1 = 0$ con un test $t$.</li>
+              <li><strong>Test de Glejser:</strong> estima $|e_i| = \gamma_0 + \gamma_1 X_i^h + v_i$ para valores como $h = 1, \frac{1}{2}, -1$ y contrasta $H_0: \gamma_1 = 0$.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <!-- Visualización: Laboratorio Heterocedasticidad y MCP -->
+        <div id="hetero-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.4.A</span>
+              <div class="visual-title">Diagnóstico gráfico, corte Goldfeld-Quandt y corrección por MCP</div>
+              <p class="visual-desc">Alterna entre los cuatro estados para visualizar el efecto embudo, la eliminación del 20% central en Goldfeld-Quandt y cómo MCP estabiliza la varianza.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn" data-hetero-mode="homo">1. Homocedasticidad</button>
+              <button type="button" class="btn active" data-hetero-mode="funnel">2. Heterocedasticidad (embudo)</button>
+              <button type="button" class="btn" data-hetero-mode="gq">3. Corte Goldfeld-Quandt</button>
+              <button type="button" class="btn" data-hetero-mode="mcp">4. Tras corregir por MCP</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="hetero-canvas"></canvas>
+          </div>
+          <div id="hetero-note" class="live-note"></div>
+        </div>
+
+        <h3 id="correccion-hetero">2.3 Métodos de corrección de la heterocedasticidad</h3>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Situación</th>
+                <th>Método</th>
+                <th>Procedimiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Varianza conocida: $\text{Var}(U_i) = \sigma^2 h_i^2$</td>
+                <td><strong>Mínimos Cuadrados Ponderados (MCP)</strong></td>
+                <td>Dividir toda la ecuación (incluida la constante) entre $h_i$ y estimar por MCO sin término independiente.</td>
+              </tr>
+              <tr>
+                <td>2. Estructura desconocida</td>
+                <td><strong>MCG Factibles (MCGF)</strong> (<em>Heteroskedasticity-corrected</em> en gretl)</td>
+                <td>Estimar $\ln(e_i^2) = \alpha_0 + \sum \alpha_j Z_{ji} + v_i$, calcular $\hat{h}_i = \sqrt{\exp(\widehat{\ln e_i^2})}$ y ponderar dividiendo entre $\hat{h}_i$.</td>
+              </tr>
+              <tr>
+                <td>3. Varianza proporcional a la escala</td>
+                <td><strong>Transformación logarítmica</strong></td>
+                <td>Reespecificar el modelo tomando logaritmos neperianos en la variable explicada ($\ln Y_i$).</td>
+              </tr>
+              <tr>
+                <td>4. Muestras grandes sin transformar el modelo</td>
+                <td><strong>Errores Robustos de White (HC)</strong></td>
+                <td>Conservar $b_{MCO}$ y usar $(X'X)^{-1}(\sum e_i^2 x_i x_i')(X'X)^{-1}$ para obtener $t$ y $F$ válidos asintóticamente.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Desarrollo de MCP (Ejercicio clásico de examen)</h4>
+        <p>Si conocemos que $\text{Var}(U_i) = \sigma^2 h_i^2$, dividimos toda la ecuación por $h_i$:</p>
+        <div class="formula-box">
+          <span class="formula-label">Ecuación ponderada y comprobación de homocedasticidad</span>
+          $$\frac{Y_i}{h_i} = \beta_0 \left(\frac{1}{h_i}\right) + \beta_1 \left(\frac{X_{1i}}{h_i}\right) + \cdots + \beta_k \left(\frac{X_{ki}}{h_i}\right) + \frac{U_i}{h_i}$$
+          $$\text{Var}(U_i^*) = \text{Var}\left(\frac{U_i}{h_i}\right) = \frac{1}{h_i^2}\text{Var}(U_i) = \frac{\sigma^2 h_i^2}{h_i^2} = \sigma^2$$
+        </div>
+        <ul>
+          <li>Si $\text{Var}(U_i) = \sigma^2 X_i^2 \implies h_i = X_i$ (divides todo por $X_i$).</li>
+          <li>Si $\text{Var}(U_i) = \sigma^2 X_i \implies h_i = \sqrt{X_i}$ (divides todo por $\sqrt{X_i}$).</li>
+        </ul>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Trampa de examen sobre el $R^2$ en MCP</div>
+          <p>
+            Al estimar el modelo ponderado sin constante (porque $\beta_0$ pasa a acompañar a la variable $1/h_i$), el $R^2$ que imprime el ordenador corresponde a la variable transformada $Y_i / h_i$ y <strong>no puede compararse directamente</strong> con el $R^2$ del modelo original en $Y_i$.
+          </p>
+        </div>
+
+        <!-- SECCIÓN 3: AUTOCORRELACIÓN -->
+        <h2 id="autocorrelacion">3. Bloque II: Autocorrelación ($\text{Cov}(U_t, U_{t-s}) \neq 0$)</h2>
+
+        <h3 id="ar1">3.1 Concepto, causas y esquema autorregresivo AR(1)</h3>
+        <p>
+          Hay autocorrelación (o correlación serial) cuando los errores de distintos periodos están correlacionados entre sí. Es el problema característico de las <strong>series temporales</strong> y obedece a cuatro causas:
+        </p>
+        <ol>
+          <li><strong>Inercia o viscosidad económica:</strong> PIB, consumo, ventas o paro evolucionan con continuidad temporal.</li>
+          <li><strong>Persistencia de perturbaciones:</strong> un shock (crisis energética, huelga, campaña) se arrastra varios periodos.</li>
+          <li><strong>Manipulación previa de datos:</strong> interpolar datos faltantes, suavizar o desestacionalizar series.</li>
+          <li><strong>Autocorrelación aparente (mala especificación):</strong> omitir una variable con tendencia temporal o ajustar una recta a una curva produce rachas de residuos del mismo signo.</li>
+        </ol>
+
+        <div class="formula-box">
+          <span class="formula-label">Proceso Autorregresivo de primer orden AR(1)</span>
+          $$U_t = \rho U_{t-1} + \varepsilon_t, \qquad |\rho| \lt 1, \qquad \varepsilon_t \sim N(0, \sigma_\varepsilon^2)$$
+          $$E(U_t) = 0, \qquad \text{Var}(U_t) = \frac{\sigma_\varepsilon^2}{1-\rho^2}, \qquad \text{Cov}(U_t, U_{t-s}) = \rho^s \frac{\sigma_\varepsilon^2}{1-\rho^2}, \qquad \text{Corr}(U_t, U_{t-s}) = \rho^s$$
+        </div>
+
+        <h3 id="consecuencias-auto">3.2 Consecuencias específicas de la autocorrelación sobre MCO</h3>
+        <ul>
+          <li><strong>Si todos los regresores son exógenos:</strong> $b_{MCO}$ sigue siendo insesgado y consistente, aunque ineficiente.</li>
+          <li><strong>Si hay variable explicada retardada ($Y_{t-1}$) como regresor:</strong> la combinación de autocorrelación y $Y_{t-1}$ hace que $Y_{t-1}$ esté correlacionada con $U_t$, volviendo a $b_{MCO}$ <strong>sesgado e inconsistente</strong>.</li>
+          <li><strong>Distorsión de varianzas cuando $\rho \gt 0$ (lo habitual en economía):</strong> MCO <strong>subestima gravemente $\hat{\sigma}^2$</strong> y los errores estándar $s_{b_i}$, lo que <strong>infla artificialmente los estadísticos $t$ y $F$</strong> y hace aceptar variables irrelevantes como significativas (<strong>regresión espuria</strong>).</li>
+        </ul>
+
+        <h3 id="contrastes-auto">3.3 Contrastes de detección de autocorrelación</h3>
+        <ol>
+          <li><strong>Análisis gráfico:</strong>
+            <ul>
+              <li><em>Residuos $e_t$ frente a $t$:</em> rachas largas del mismo signo ($++++----$) revelan $\rho \gt 0$; alternancia continua ($+-+-+-$) revela $\rho \lt 0$.</li>
+              <li><em>Dispersión $e_t$ frente a $e_{t-1}$:</em> puntos en cuadrantes I y III (pendiente positiva) indican $\rho \gt 0$; en II y IV indican $\rho \lt 0$.</li>
+            </ul>
+          </li>
+          <li><strong>Contraste de Durbin-Watson ($DW$) — <em>El más preguntado en exámenes</em>:</strong> evalúa $H_0: \rho = 0$ frente a $H_1: \rho \neq 0$ (o unilateral $\rho \gt 0$):
+            $$DW = \frac{\sum_{t=2}^n (e_t - e_{t-1})^2}{\sum_{t=1}^n e_t^2} \approx 2(1 - \hat{\rho}) \qquad \text{donde} \qquad \hat{\rho} = \frac{\sum_{t=2}^n e_t e_{t-1}}{\sum_{t=1}^n e_t^2}$$
+            <p>Su rango va de $0$ a $4$: $DW \approx 2$ indica ausencia de autocorrelación ($\hat{\rho} = 0$); $DW \to 0$ indica $\rho \to +1$; $DW \to 4$ indica $\rho \to -1$.</p>
+          </li>
+        </ol>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Valor del estadístico $DW$</th>
+                <th>Decisión sobre $H_0: \rho = 0$</th>
+                <th>Conclusión</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>$0 \le DW \lt d_L$</td>
+                <td>Se rechaza $H_0$</td>
+                <td>Existe autocorrelación positiva ($\rho \gt 0$).</td>
+              </tr>
+              <tr>
+                <td>$d_L \le DW \le d_U$</td>
+                <td>Zona de indecisión</td>
+                <td>El test no es concluyente.</td>
+              </tr>
+              <tr>
+                <td>$d_U \lt DW \lt 4 - d_U$</td>
+                <td>Se acepta $H_0$</td>
+                <td>No existe autocorrelación ($\rho = 0$).</td>
+              </tr>
+              <tr>
+                <td>$4 - d_U \le DW \le 4 - d_L$</td>
+                <td>Zona de indecisión</td>
+                <td>El test no es concluyente.</td>
+              </tr>
+              <tr>
+                <td>$4 - d_L \lt DW \le 4$</td>
+                <td>Se rechaza $H_0$</td>
+                <td>Existe autocorrelación negativa ($\rho \lt 0$).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Pregunta teórica fija: 4 condiciones estrictas del test $DW$</div>
+          <ol>
+            <li>El modelo debe incluir <strong>término constante $\beta_0$</strong>.</li>
+            <li><strong>No pueden existir retardos de la explicada ($Y_{t-1}$)</strong> entre los regresores.</li>
+            <li>Solo contrasta autocorrelación <strong>de primer orden AR(1)</strong>.</li>
+            <li>La serie temporal no debe tener datos faltantes.</li>
+          </ol>
+        </div>
+
+        <!-- Visualización: Simulador AR(1) + Gauge DW -->
+        <div id="autocorr-dw-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.4.B</span>
+              <div class="visual-title">Simulador AR(1) y aguja de Durbin-Watson ($0 \le DW \le 4$)</div>
+              <p class="visual-desc">Desliza $\rho$ desde $-0.95$ hasta $+0.95$ para ver cómo cambian simultáneamente las rachas temporales, la nube $(e_{t-1}, e_t)$ y el veredicto del estadístico $DW$ ($n=30, k=1$).</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1;">
+              <label for="ac-rho">Autocorrelación real $\rho$:</label>
+              <input id="ac-rho" type="range" min="-0.95" max="0.95" step="0.05" value="0.75" style="flex:1; max-width:340px;">
+              <span id="ac-rho-val" class="val-pill">+0.75</span>
+            </div>
+          </div>
+
+          <div class="dual-canvas">
+            <div class="canvas-wrap"><canvas id="ac-time-canvas"></canvas></div>
+            <div class="canvas-wrap"><canvas id="ac-scatter-canvas"></canvas></div>
+          </div>
+
+          <div class="canvas-wrap" style="margin-top:0.85rem;">
+            <canvas id="ac-dw-canvas"></canvas>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">$\hat{\rho}$ muestral</span><span id="ac-kpi-rhohat" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Estadístico $DW$</span><span id="ac-kpi-dw" class="kpi-value">—</span></div>
+            <div class="kpi-box" style="grid-column: span 2;"><span class="kpi-label">Decisión ($d_L=1.35, d_U=1.49$)</span><span id="ac-kpi-verdict" class="kpi-value">—</span></div>
+          </div>
+        </div>
+
+        <ol start="3">
+          <li><strong>Estadístico $h$ de Durbin</strong> (cuando el modelo <em>sí</em> incluye $Y_{t-1}$): con $\hat{\rho} \approx 1 - \frac{DW}{2}$ y $\widehat{\text{Var}}(b_{Y_{t-1}})$:
+            $$h = \hat{\rho}\sqrt{\frac{n}{1 - n \cdot \widehat{\text{Var}}(b_{Y_{t-1}})}} \sim N(0, 1)$$
+            Si $|h| \gt Z_{\alpha/2}$ ($1{,}96$ al $5\%$), se rechaza $H_0: \rho = 0$. <em>(Si $n \cdot \widehat{\text{Var}}(b_{Y_{t-1}}) \ge 1$, $h$ no puede calcularse y se acude a Breusch-Godfrey).</em>
+          </li>
+          <li><strong>Contraste de Breusch-Godfrey (LM — gretl):</strong> detecta autocorrelación de <strong>cualquier orden $p$</strong> (ej. $p=4$ en trimestrales) y sigue siendo válido con retardos $Y_{t-1}$:
+            $$e_t = \alpha_0 + \alpha_1 X_{1t} + \cdots + \alpha_k X_{kt} + \rho_1 e_{t-1} + \cdots + \rho_p e_{t-p} + v_t$$
+            $$LM = (n - p) R_{\text{aux}}^2 \sim \chi_p^2$$
+          </li>
+          <li><strong>Test de Rachas (Geary) y Contraste $Q$ de Ljung-Box (Statgraphics):</strong> el primero cuenta cuántas rachas consecutivas de signo ($r$) aparecen (muy pocas indican $\rho \gt 0$); Ljung-Box evalúa conjuntamente si las $m$ primeras autocorrelaciones son nulas ($Q \sim \chi_m^2$).</li>
+        </ol>
+
+        <h3 id="correccion-auto">3.4 Métodos de corrección de la autocorrelación</h3>
+
+        <div class="callout callout-note">
+          <div class="callout-title">📌 Paso previo obligatorio</div>
+          <p>
+            Antes de transformar el modelo, comprueba si la autocorrelación desaparece al corregir la especificación: añadir una variable omitida, incluir una tendencia temporal $t$, añadir ficticias estacionales o introducir un término cuadrático.
+          </p>
+        </div>
+
+        <p>Si la autocorrelación AR(1) es genuina ($U_t = \rho U_{t-1} + \varepsilon_t$), aplicamos <strong>Diferencias Generalizadas</strong>:</p>
+        <ol>
+          <li><strong>Si $\rho$ es conocido:</strong>
+            <ul>
+              <li>Para $t = 2, 3, \dots, n$, restamos a cada ecuación la anterior multiplicada por $\rho$:
+                $$Y_t - \rho Y_{t-1} = \beta_0(1-\rho) + \beta_1(X_{1t} - \rho X_{1,t-1}) + \cdots + \beta_k(X_{kt} - \rho X_{k,t-1}) + \varepsilon_t$$
+              </li>
+              <li>Para la primera observación ($t = 1$), si queremos conservar todas las $n$ observaciones (clave si $n$ es pequeño), aplicamos la <strong>transformación de Prais-Winsten</strong>:
+                $$\sqrt{1 - \rho^2}\, Y_1 = \beta_0\sqrt{1-\rho^2} + \beta_1\sqrt{1-\rho^2}\, X_{11} + \cdots + \beta_k\sqrt{1-\rho^2}\, X_{k1} + \sqrt{1-\rho^2}\, U_1$$
+              </li>
+            </ul>
+          </li>
+          <li><strong>Si $\rho$ es desconocido — MCG Factibles (Cochrane-Orcutt y Prais-Winsten):</strong>
+            <ul>
+              <li><em>Tres formas de obtener $\hat{\rho}$ inicial:</em> (a) $\hat{\rho} \approx 1 - \frac{DW}{2}$; (b) corrección de Theil-Nagar (mejor en muestras pequeñas): $\hat{\rho} = \dfrac{n^2(1 - DW/2) + (k+1)^2}{n^2 - (k+1)^2}$; (c) regresión auxiliar de $e_t$ sobre $e_{t-1}$ sin constante: $\hat{\rho} = \dfrac{\sum_{t=2}^n e_t e_{t-1}}{\sum_{t=2}^n e_{t-1}^2}$.</li>
+              <li><em>Iteración Cochrane-Orcutt ($n-1$ observaciones, $t=2,\dots,n$):</em> estima MCO $\to$ calcula $\hat{\rho}$ $\to$ estima $Y_t^* = \beta_0^* + \sum \beta_j X_{jt}^* + \varepsilon_t$ y recupera $\hat{\beta}_0 = \hat{\beta}_0^* / (1-\hat{\rho})$ $\to$ recalcula residuos $e_t^{\text{nuevo}}$ y repite hasta convergencia.</li>
+              <li><em>Prais-Winsten:</em> ejecuta el mismo bucle iterativo pero conservando la observación $t=1$ multiplicada por $\sqrt{1-\hat{\rho}^2}$ (conserva las $n$ observaciones).</li>
+            </ul>
+          </li>
+          <li><strong>Errores estándar robustos HAC (Newey-West):</strong> mantiene las estimaciones $b_{MCO}$ intactas y reemplaza la matriz de covarianzas por la versión robusta frente a heterocedasticidad y autocorrelación (válida en muestras grandes).</li>
+        </ol>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="tema-2-3.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">2.3. Validación Gráfica y Multicolinealidad</span>
+          </a>
+          <a class="pager-link next" href="tema-2-5.html">
+            <span class="pager-dir">Siguiente →</span>
+            <span class="pager-title">2.5. Validación y Selección de Modelos</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
