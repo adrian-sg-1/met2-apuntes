@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.1. Modelo de Regresión Lineal Múltiple y MCO — Tema 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice del Tema</button>
+    <span style="font-weight:700; font-size:0.95rem;">2.1 · Modelo MCO</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link active" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Tema 2</a>
+            <span>›</span>
+            <span class="badge">Apartado 2.1</span>
+          </div>
+          <h1>2.1. Modelo de Regresión Lineal Múltiple y Mínimos Cuadrados Ordinarios (MCO)</h1>
+          <p class="lead">
+            La base de toda la econometría aplicada: cómo formular la relación entre una variable explicada $Y$ y $k$ explicativas $X_i$, qué exige el modelo clásico, cómo estima MCO, cómo se leen las tablas de inferencia y cómo interpretar cada parámetro según su forma funcional.
+          </p>
+        </header>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="fundamentos">1. Fundamentos, formulación del modelo e hipótesis básicas</h2>
+
+        <h3 id="distribucion-condicional">1.1 Objetivo del análisis de regresión y distribución condicional</h3>
+        <p>
+          Los modelos de regresión cuantifican la relación entre una variable <strong>explicada o dependiente</strong> ($Y$) y un conjunto de $k$ variables <strong>explicativas o independientes</strong> ($X_1, X_2, \ldots, X_k$) con dos finalidades principales:
+        </p>
+        <ol>
+          <li><strong>Explicar:</strong> identificar qué variables influyen realmente sobre $Y$ y cuantificar en qué medida lo hacen.</li>
+          <li><strong>Predecir:</strong> estimar el valor futuro o desconocido de $Y$ con la menor incertidumbre posible.</li>
+        </ol>
+        <p>
+          Si analizamos $Y$ de forma aislada, su <strong>distribución marginal</strong> $Y \sim N(\mu_Y, \sigma_Y^2)$ solo nos deja predecir la media global $\mu_Y$, soportando toda la dispersión $\sigma_Y^2$. En cambio, al condicionar por las variables explicativas $X$, pasamos a estudiar la <strong>distribución condicional</strong> $Y \mid X$:
+        </p>
+        <ul>
+          <li><strong>Mayor exactitud en la predicción:</strong> la esperanza condicional $E(Y \mid X)$ deja de ser una constante única y varía sobre una recta o hiperplano según el valor concreto de cada $X_i$.</li>
+          <li><strong>Menor incertidumbre:</strong> la varianza condicional $\sigma^2 = \text{Var}(Y \mid X)$ es estrictamente menor que la varianza marginal $\sigma_Y^2$, lo que estrecha los intervalos de predicción.</li>
+        </ul>
+
+        <div class="callout callout-intuition">
+          <div class="callout-title">💡 Intuición práctica: precio de un piso</div>
+          <p>
+            Si te piden adivinar el precio de un piso en Madrid sin darte ningún dato, solo puedes dar el precio medio de toda la ciudad ($\mu_Y$) con un margen de error enorme ($\sigma_Y^2$). Si en cambio conoces los metros cuadrados ($X_1$) y la distancia al centro ($X_2$), tu predicción se adapta al piso concreto ($E(Y \mid X)$) y el error residual ($\sigma^2$) se desploma.
+          </p>
+        </div>
+
+        <h3 id="formulacion-u">1.2 Formulación del modelo y triple significado de la perturbación ($U$)</h3>
+        <p>
+          Para $k$ variables explicativas, el modelo de regresión lineal múltiple poblacional se formula como:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Ecuación estructural y forma matricial</span>
+          $$Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_k X_k + U \qquad \Longleftrightarrow \qquad Y = X\beta + U$$
+          <p class="formula-note">
+            Para $n$ observaciones: $Y$ es el vector $(n \times 1)$ de la explicada; $X$ es la matriz de datos $(n \times (k+1))$ cuya primera columna son todo unos (asociada a $\beta_0$); $\beta$ es el vector $((k+1) \times 1)$ de parámetros desconocidos; y $U$ es el vector $(n \times 1)$ de perturbaciones aleatorias.
+          </p>
+        </div>
+
+        <p>
+          El término aleatorio $U$ es clave en teoría de examen. Admite <strong>tres interpretaciones equivalentes</strong>:
+        </p>
+        <ol>
+          <li><strong>Efecto de variables omitidas:</strong> recoge la influencia conjunta de todas las variables que afectan a $Y$ pero no se han incluido explícitamente en el modelo (individualmente pequeñas, aunque apreciables en suma), además del error de medición experimental.</li>
+          <li><strong>Término de error:</strong> es la discrepancia entre el valor real observado de $Y$ y la parte determinista o esperada del modelo: $U = Y - (\beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k)$.</li>
+          <li><strong>Variable explicada «filtrada»:</strong> representa lo que queda de $Y$ tras descontar el efecto lineal de las $X$ incluidas, permitiendo estudiar si otras variables adicionales ayudan a explicar ese remanente.</li>
+        </ol>
+
+        <h3 id="hipotesis-clasicas">1.3 Hipótesis estructurales del modelo clásico</h3>
+        <p>
+          Para que los estimadores MCO sean óptimos (ELIO: Estimadores Lineales Insesgados Óptimos) y los contrastes $t$ y $F$ funcionen correctamente, deben cumplirse tres bloques de supuestos:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bloque</th>
+                <th>Hipótesis</th>
+                <th>Expresión y significado práctico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Perturbación ($U_j$)</strong></td>
+                <td>Media nula</td>
+                <td>$E(U_j) = 0 \; \forall j$. El modelo no comete errores sistemáticos por exceso o defecto.</td>
+              </tr>
+              <tr>
+                <td><strong>Perturbación ($U_j$)</strong></td>
+                <td>Homocedasticidad</td>
+                <td>$\text{Var}(U_j) = \sigma^2 \; \forall j$. La dispersión del error es constante en toda la muestra.</td>
+              </tr>
+              <tr>
+                <td><strong>Perturbación ($U_j$)</strong></td>
+                <td>Incorrelación</td>
+                <td>$\text{Cov}(U_i, U_j) = 0 \; \forall i \neq j$. El error de una observación no contagia al de otra.</td>
+              </tr>
+              <tr>
+                <td><strong>Perturbación ($U_j$)</strong></td>
+                <td>Normalidad</td>
+                <td>$U_j \sim N(0, \sigma^2)$. Junto con la incorrelación garantiza independencia y justifica los tests $t$ y $F$.</td>
+              </tr>
+              <tr>
+                <td><strong>Perturbación ($U_j$)</strong></td>
+                <td>Exogeneidad</td>
+                <td>$U$ es independiente de todas las $X_i$. Señala que la forma funcional elegida es correcta.</td>
+              </tr>
+              <tr>
+                <td><strong>Variables ($Y, X_i$)</strong></td>
+                <td>$X$ fijas y sin error</td>
+                <td>$X_i$ deterministas observadas sin error de medida; así $\text{Var}(Y_j \mid X) = \text{Var}(U_j) = \sigma^2$.</td>
+              </tr>
+              <tr>
+                <td><strong>Variables ($Y, X_i$)</strong></td>
+                <td>Sin multicolinealidad exacta</td>
+                <td>Ninguna $X_i$ es combinación lineal exacta de otras $X$ (necesario para invertir $X'X$).</td>
+              </tr>
+              <tr>
+                <td><strong>Parámetros ($\beta_i$)</strong></td>
+                <td>Linealidad en parámetros</td>
+                <td>Los $\beta_i$ entran multiplicando de forma lineal, aunque las $X_i$ lleven $\ln$, potencias o inversos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SECCIÓN 2 -->
+        <h2 id="formas-funcionales">2. Interpretación de los parámetros según la forma funcional</h2>
+        <p>
+          Una de las preguntas fijas de examen es explicar el significado económico de cada $\beta_i$. Para no perder puntos, identifica primero ante cuál de las cinco formas funcionales estás y redacta siempre mencionando el <strong>nombre real de cada variable y sus unidades de medida</strong>, añadiendo «manteniendo constantes las demás variables» (<em>ceteris paribus</em>).
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Forma funcional</th>
+                <th>Ecuación</th>
+                <th>Significado de $\beta_0$</th>
+                <th>Significado de $\beta_i$ ($i \ge 1$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Lineal</strong></td>
+                <td>$Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_k X_k + U$</td>
+                <td>Promedio de $Y$ cuando todas las $X_i = 0$.</td>
+                <td>Variación promedio de $Y$ ante un <strong>incremento de 1 unidad</strong> de $X_i$, manteniendo constantes las demás.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Lineal con interacción</strong></td>
+                <td>$Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_1 X_2 + U$</td>
+                <td>Promedio de $Y$ cuando $X_1 = X_2 = 0$.</td>
+                <td>
+                  <strong>$\beta_1$:</strong> efecto unitario de $X_1$ <em>cuando $X_2 = 0$</em>.<br>
+                  <strong>$\beta_2$:</strong> efecto unitario de $X_2$ <em>cuando $X_1 = 0$</em>.<br>
+                  <strong>$\beta_3$:</strong> variación adicional en el efecto unitario de $X_1$ cuando $X_2$ aumenta en 1 unidad.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>3. Cuadrático</strong></td>
+                <td>$Y = \beta_0 + \beta_1 X_1 + \beta_2 X_1^2 + \beta_3 X_2 + U$</td>
+                <td>Promedio de $Y$ cuando todas las $X_i = 0$.</td>
+                <td>
+                  <strong>$\beta_1$:</strong> pendiente instantánea de $Y$ respecto a $X_1$ en $X_1 = 0$.<br>
+                  <strong>$\beta_1 + \beta_2$:</strong> variación media de $Y$ al pasar $X_1$ de $0$ a $1$.<br>
+                  <strong>$\beta_2$:</strong> cambio en el efecto marginal de $X_1$ por cada unidad extra ($\beta_2 \lt 0$: saturación; $\beta_2 \gt 0$: aceleración).
+                </td>
+              </tr>
+              <tr>
+                <td><strong>4. Multiplicativo (Cobb-Douglas)</strong></td>
+                <td>$Y = \beta_0 X_1^{\beta_1} X_2^{\beta_2} \cdots X_k^{\beta_k} U$</td>
+                <td>Promedio de $Y$ cuando todas las explicativas <strong>valen 1</strong> ($X_i = 1$).</td>
+                <td><strong>Elasticidad:</strong> variación <strong>porcentual</strong> media de $Y$ cuando $X_i$ aumenta un <strong>1%</strong>, ceteris paribus.</td>
+              </tr>
+              <tr>
+                <td><strong>5. Exponencial</strong></td>
+                <td>$Y = \beta_0 e^{\beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_k X_k + U}$</td>
+                <td>Promedio de $Y$ cuando todas las explicativas <strong>valen 0</strong> ($X_i = 0$).</td>
+                <td><strong>Semielasticidad:</strong> variación porcentual (en tanto por uno, o $\times 100$ en %) media de $Y$ cuando $X_i$ sube <strong>1 unidad</strong>, ceteris paribus.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Visualización 1: Explorador de Formas Funcionales -->
+        <div id="functional-forms-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.1.A</span>
+              <div class="visual-title">Explorador visual de las 5 formas funcionales</div>
+              <p class="visual-desc">Cambia de forma funcional y mueve los parámetros para ver cómo varía la curva y cómo se redacta su interpretación exacta de examen.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn" data-ff-tab="linear">1. Lineal</button>
+              <button type="button" class="btn" data-ff-tab="interaction">2. Interacción</button>
+              <button type="button" class="btn active" data-ff-tab="quadratic">3. Cuadrático</button>
+              <button type="button" class="btn" data-ff-tab="cobbdouglas">4. Multiplicativo</button>
+              <button type="button" class="btn" data-ff-tab="exponential">5. Exponencial</button>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label id="ff-p1-label" for="ff-p1">β₁</label>
+              <input id="ff-p1" type="range" min="0" max="14" step="0.5" value="9">
+              <span id="ff-p1-val" class="val-pill">9</span>
+            </div>
+            <div class="control-group">
+              <label id="ff-p2-label" for="ff-p2">β₂</label>
+              <input id="ff-p2" type="range" min="-1" max="0.8" step="0.05" value="-0.45">
+              <span id="ff-p2-val" class="val-pill">-0.45</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="ff-canvas"></canvas>
+          </div>
+          <div id="ff-interp" class="live-note"></div>
+        </div>
+
+        <!-- SECCIÓN 3 -->
+        <h2 id="estimacion-mco">3. Estimación puntual por Mínimos Cuadrados Ordinarios (MCO)</h2>
+
+        <h3 id="criterio-mco">3.1 Criterio de minimización y estimadores</h3>
+        <p>
+          A partir de una muestra de $n$ observaciones, el modelo ajustado se escribe como $Y = Xb + e = \hat{Y} + e$, donde $\hat{Y} = Xb$ son las predicciones dentro de la muestra y $e = Y - \hat{Y}$ son los <strong>residuos</strong> (distancias verticales entre cada dato real $Y_i$ y el hiperplano estimado).
+        </p>
+        <p>
+          MCO elige el vector $b$ que hace mínima la <strong>Suma de Cuadrados de los Residuos ($SCR$)</strong>. Derivando respecto a $b$ e igualando a cero se obtienen las ecuaciones normales cuya solución es:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Criterio MCO y solución matricial</span>
+          $$\min_b SCR = \min_b \sum_{i=1}^{n} e_i^2 = \min_b (Y - Xb)'(Y - Xb) \qquad \Longrightarrow \qquad b = (X'X)^{-1}X'Y$$
+        </div>
+
+        <p>Para que $(X'X)$ pueda invertirse y la solución sea única hacen falta dos condiciones:</p>
+        <ol>
+          <li>Que el número de observaciones supere estrictamente el de parámetros ($n \gt k + 1$).</li>
+          <li>Que no exista multicolinealidad exacta entre las variables explicativas.</li>
+        </ol>
+
+        <!-- Visualización 2: Laboratorio MCO y Varianza Condicional -->
+        <div id="mco-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.1.B</span>
+              <div class="visual-title">¿Por qué MCO minimiza los cuadrados y reduce la incertidumbre?</div>
+              <p class="visual-desc">Mueve la ordenada $b_0$ y la pendiente $b_1$ sobre 12 pisos (superficie vs. precio). Observa cómo los cuadrados rojos de los residuos se encogen hasta alcanzar su mínimo exacto en la solución MCO.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="mco-b0">Ordenada $b_0$:</label>
+              <input id="mco-b0" type="range" min="-20" max="120" step="1" value="30">
+              <span id="mco-b0-val" class="val-pill">30.0</span>
+            </div>
+            <div class="control-group">
+              <label for="mco-b1">Pendiente $b_1$:</label>
+              <input id="mco-b1" type="range" min="5" max="32" step="0.2" value="19">
+              <span id="mco-b1-val" class="val-pill">19.0</span>
+            </div>
+            <button id="mco-fit-optimal" type="button" class="btn btn-primary">Ajustar óptimo MCO</button>
+          </div>
+
+          <div class="controls-bar">
+            <label class="control-group" style="cursor:pointer;">
+              <input id="mco-show-squares" type="checkbox" checked>
+              <span>Mostrar áreas $e_i^2$ (residuos al cuadrado)</span>
+            </label>
+            <label class="control-group" style="cursor:pointer;">
+              <input id="mco-show-marginal" type="checkbox" checked>
+              <span>Comparar con media marginal $\bar{Y}$ (varianza sin $X$)</span>
+            </label>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="mco-canvas"></canvas>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">SCR (a minimizar)</span><span id="mco-kpi-scr" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">SCT (variabilidad total)</span><span id="mco-kpi-sct" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Bondad $R^2$</span><span id="mco-kpi-r2" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Error típico $s$</span><span id="mco-kpi-s" class="kpi-value">—</span></div>
+          </div>
+        </div>
+
+        <h3 id="varianza-errores-estandar">3.2 Varianza de la perturbación y errores estándar</h3>
+        <p>
+          La varianza desconocida $\sigma^2$ de la perturbación se estima de forma insesgada mediante el <strong>Cuadrado Medio Residual ($CMR$)</strong>, dividiendo por los grados de libertad $(n - k - 1)$:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Varianza residual y matriz de covarianzas de los coeficientes</span>
+          $$\hat{\sigma}^2 = s^2 = CMR = \frac{SCR}{n - k - 1} \qquad ; \qquad \hat{V}(b) = \hat{\sigma}^2 (X'X)^{-1}$$
+          <p class="formula-note">
+            Las raíces cuadradas de la diagonal principal de $\hat{V}(b)$ son los errores estándar de cada coeficiente ($s_{b_i}$, columna <em>Standard Error</em> en Statgraphics).
+          </p>
+        </div>
+
+        <div class="callout callout-note">
+          <div class="callout-title">🔧 Errata corregida respecto a los apuntes originales</div>
+          <p>
+            En la página original de Notion aparecía escrito <code>(X'X) - 1</code> debido a un error tipográfico de superíndice. La fórmula correcta es con el exponente inverso: $\hat{V}(b) = \hat{\sigma}^2(X'X)^{-1}$.
+          </p>
+        </div>
+
+        <!-- SECCIÓN 4 -->
+        <h2 id="bondad-intervalos">4. Bondad de ajuste ($R^2$ y $\bar{R}^2$) e intervalos de confianza</h2>
+
+        <h3 id="bondad-ajuste">4.1 Descomposición de la variabilidad y coeficientes de determinación</h3>
+        <p>
+          La variabilidad total de $Y$ respecto a su media se descompone exactamente en dos partes (si el modelo tiene constante $\beta_0$): la variabilidad explicada por el modelo y la variabilidad residual no explicada:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Descomposición de la variabilidad y coeficientes</span>
+          $$\underbrace{\sum_{i=1}^{n}(Y_i - \bar{Y})^2}_{SCT} = \underbrace{\sum_{i=1}^{n}(\hat{Y}_i - \bar{Y})^2}_{SCE} + \underbrace{\sum_{i=1}^{n} e_i^2}_{SCR}$$
+          $$R^2 = \frac{SCE}{SCT} = 1 - \frac{SCR}{SCT} \qquad ; \qquad \bar{R}^2 = 1 - \frac{SCR / (n - k - 1)}{SCT / (n - 1)} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
+        </div>
+
+        <ul>
+          <li><strong>$R^2$ (Coeficiente de determinación):</strong> oscila entre $0$ y $1$ ($0 \le R^2 \le 1$) e indica qué proporción de la variabilidad de $Y$ explica el modelo.</li>
+          <li><strong>$\bar{R}^2$ (Coeficiente de determinación corregido):</strong> penaliza cada regresor extra por la pérdida de grados de libertad en el denominador.</li>
+        </ul>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Regla de examen: $R^2$ vs. $\bar{R}^2$</div>
+          <p>
+            <strong>Nunca uses $R^2$</strong> para comparar modelos con distinto número de variables explicativas, porque $R^2$ siempre aumenta al añadir una variable aunque sea completamente inútil. Para comparar modelos alternativos sobre la <strong>misma variable $Y$</strong> con distinto número de regresores, usa siempre <strong>$\bar{R}^2$</strong> (que baja si la variable nueva no compensa el grado de libertad perdido).
+          </p>
+        </div>
+
+        <h3 id="intervalos-confianza">4.2 Intervalos de confianza al nivel $1 - \alpha$</h3>
+        <p>
+          Bajo normalidad de las perturbaciones, podemos construir intervalos de confianza tanto para cada parámetro individual $\beta_i$ como para la varianza del error $\sigma^2$:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Intervalos de confianza (completando el apartado 4.2 de los apuntes)</span>
+          $$IC_{1-\alpha}(\beta_i) = b_i \pm t^{\alpha/2}_{n-k-1} \cdot s_{b_i}$$
+          $$IC_{1-\alpha}(\sigma^2) = \left[ \frac{SCR}{\chi^2_{n-k-1,\, \alpha/2}} \; ; \; \frac{SCR}{\chi^2_{n-k-1,\, 1-\alpha/2}} \right]$$
+          <p class="formula-note">
+            $t^{\alpha/2}_{n-k-1}$ es el cuantil superior $\alpha/2$ de la distribución $t$ de Student con $n-k-1$ grados de libertad, y $\chi^2_{n-k-1,\, p}$ deja probabilidad $p$ a su derecha.
+          </p>
+        </div>
+
+        <!-- SECCIÓN 5 -->
+        <h2 id="contrastes-hipotesis">5. Contrastes de hipótesis sobre los parámetros</h2>
+        <p>
+          En los ejercicios prácticos (como una salida de Statgraphics o gretl) debes identificar qué test responde a cada pregunta del enunciado. Observa esta tabla de ejemplo para situar cada pieza:
+        </p>
+
+        <div class="stat-output">
+          <div class="stat-output-title">Ejemplo de salida típica (n = 30, k = 2 regresores, gl residuales = 27)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Parámetro</th>
+                <th>Estimación ($b_i$)</th>
+                <th>Error Típico ($s_{b_i}$)</th>
+                <th>Estadístico $t$</th>
+                <th>Valor-P</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CONSTANTE ($\beta_0$)</td>
+                <td>18,40</td>
+                <td>5,12</td>
+                <td>3,59</td>
+                <td>0,0013</td>
+              </tr>
+              <tr>
+                <td>SUPERFICIE ($\beta_1$)</td>
+                <td>2,35</td>
+                <td>0,24</td>
+                <td>9,79</td>
+                <td>0,0000</td>
+              </tr>
+              <tr>
+                <td>ANTIGÜEDAD ($\beta_2$)</td>
+                <td>−0,48</td>
+                <td>0,21</td>
+                <td>−2,29</td>
+                <td>0,0301</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:0.65rem; font-size:0.78rem; color:var(--muted);">
+            ANOVA: $SCE = 4280{,}0$ ($gl = 2$, $CME = 2140{,}0$) &nbsp;|&nbsp; $SCR = 675{,}0$ ($gl = 27$, $CMR = s^2 = 25{,}0$) &nbsp;|&nbsp; $F_{calc} = 2140 / 25 = 85{,}60$ (Valor-P = $0{,}0000$) &nbsp;|&nbsp; $R^2 = 86{,}38\%$, $\bar{R}^2 = 85{,}37\%$.
+          </div>
+        </div>
+
+        <h3 id="contraste-global">5.1 Contraste de significación global del modelo (Test $F$ de la ANOVA)</h3>
+        <p>
+          Comprueba si el modelo en su conjunto es adecuado, es decir, si al menos una variable explicativa influye en $Y$. <strong>Excluye siempre a $\beta_0$</strong>:
+        </p>
+        <ul>
+          <li><strong>Hipótesis:</strong> $H_0: \beta_1 = \beta_2 = \cdots = \beta_k = 0$ frente a $H_1: \exists\, i \ge 1 \text{ tal que } \beta_i \neq 0$.</li>
+          <li><strong>Estadístico:</strong> $F_{calc} = \dfrac{SCE / k}{SCR / (n - k - 1)} = \dfrac{CME}{CMR} \sim F_{k,\, n-k-1}$.</li>
+          <li><strong>Decisión:</strong> si $F_{calc} \gt F^{\alpha}_{k,\, n-k-1}$ (o $\text{Valor-P} \lt \alpha$), se rechaza $H_0$: el modelo es globalmente significativo.</li>
+        </ul>
+
+        <h3 id="contraste-individual">5.2 Contraste individual sobre un parámetro (Test $t$)</h3>
+        <p>
+          Evalúa si una variable concreta $X_i$ aporta explicación ($\delta = 0$) o si su coeficiente iguala un valor teórico $\delta$:
+        </p>
+        <ul>
+          <li><strong>Hipótesis:</strong> $H_0: \beta_i = \delta$ frente a $H_1: \beta_i \neq \delta$ (en significación estándar, $\delta = 0$).</li>
+          <li><strong>Estadístico:</strong> $t_{calc} = \dfrac{b_i - \delta}{s_{b_i}} \sim t_{n-k-1}$.</li>
+          <li><strong>Decisión:</strong> se rechaza $H_0$ si $|t_{calc}| \gt t^{\alpha/2}_{n-k-1}$ (o $\text{Valor-P} \lt \alpha$). Para contrastes unilaterales ($H_0: \beta_i \le \delta$ o $\beta_i \ge \delta$), se compara con el valor crítico de una sola cola $t^{\alpha}_{n-k-1}$.</li>
+        </ul>
+
+        <h3 id="contraste-parcial">5.3 Contraste sobre un subconjunto de parámetros (Test $F$ de modelos anidados)</h3>
+        <p>
+          Comprueba si un grupo de $r$ variables sobran conjuntamente ($H_0: \beta_1 = \dots = \beta_r = 0$) o si se cumplen $r$ restricciones lineales entre parámetros:
+        </p>
+        <ol>
+          <li>Estimar el <strong>modelo completo</strong> (sin restricciones, con $k$ regresores) y anotar su $SCR_c$ (con $n - k - 1$ gl).</li>
+          <li>Sustituir las $r$ restricciones en la ecuación, estimar el <strong>modelo restringido</strong> (con $k - r$ regresores) y anotar $SCR_r$.</li>
+          <li>Calcular el estadístico $F$ parcial:
+            $$F_{calc} = \frac{(SCR_r - SCR_c) / r}{SCR_c / (n - k - 1)} = \frac{\Delta SCR / r}{CMR_c} \sim F_{r,\, n-k-1}$$
+          </li>
+        </ol>
+        <p>
+          Si $F_{calc} \gt F^{\alpha}_{r,\, n-k-1}$, imponer las restricciones empeora demasiado el ajuste ($\Delta SCR$ es grande): se rechaza $H_0$ y ese bloque de variables sí influye conjuntamente en $Y$.
+        </p>
+
+        <!-- SECCIÓN 6 -->
+        <h2 id="prediccion-centrado">6. Predicción y modelos sin término independiente</h2>
+
+        <h3 id="prediccion">6.1 Predicción puntual y por intervalo de confianza</h3>
+        <p>
+          Dado un vector fila futuro $R = (1, X_{1p}, X_{2p}, \ldots, X_{kp})$:
+        </p>
+        <ul>
+          <li><strong>Predicción puntual:</strong> $\hat{Y}_p = b_0 + b_1 X_{1p} + \cdots + b_k X_{kp} = R b$.</li>
+          <li><strong>Corrección en modelos logarítmicos:</strong> si el modelo estima $\widehat{\ln(Y)}$, aplicar directamente $e^{\widehat{\ln(Y)}}$ estima la mediana y <em>subestima</em> la esperanza real. La predicción corregida es:
+            $$\hat{Y}_{\text{ajustado}} = e^{\frac{\hat{\sigma}^2}{2}} \cdot e^{\widehat{\ln(Y)}}$$
+          </li>
+          <li><strong>Intervalo de confianza para un valor individual ($Y_p$):</strong>
+            $$IC_{1-\alpha}(Y_p) = \hat{Y}_p \pm t^{\alpha/2}_{n-k-1} \cdot s \sqrt{1 + R(X'X)^{-1}R'}$$
+          </li>
+        </ul>
+
+        <div class="callout callout-intuition">
+          <div class="callout-title">💡 ¿Por qué aparece ese «$1 +$» dentro de la raíz?</div>
+          <p>
+            Porque al predecir un individuo concreto $Y_p$ (y no solo la media condicional $E(Y \mid R)$), intervienen dos fuentes de incertidumbre: el error al estimar la recta ($R(X'X)^{-1}R'$) y la propia perturbación aleatoria futura $U_p$ de ese caso particular (el «$1$»).
+          </p>
+        </div>
+
+        <h3 id="modelo-centrado">6.2 El problema de eliminar $\beta_0$ y la solución del modelo centrado</h3>
+        <p>
+          A veces la teoría económica exige que $Y = 0$ cuando $X = 0$ (por ejemplo, ingresos con plantilla nula). Sin embargo, <strong>suprimir $\beta_0$</strong> en el software provoca un fallo grave: el programa pasa a calcular $SCT = \sum Y_i^2$ en lugar de $\sum (Y_i - \bar{Y})^2$, lo que falsea el $R^2$ y la tabla ANOVA.
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Solución correcta: modelo centrado</span>
+          $$Y = \beta_0 + \beta_1(X_1 - \bar{X}_1) + \cdots + \beta_k(X_k - \bar{X}_k) + U$$
+          <p class="formula-note">
+            También puede restarse un valor de referencia concreto ($X_{i0}$) en lugar de $\bar{X}_i$.
+          </p>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">⚠️ Qué cambia y qué no al centrar las $X$</div>
+          <p>
+            Todas las pendientes $b_i$, sus errores estándar $s_{b_i}$, sus estadísticos $t$, los residuos, el $R^2$ y toda la tabla ANOVA permanecen <strong>idénticos</strong>. Lo único que cambia es $\beta_0$, que ahora pasa a representar la media de $Y$ cuando las explicativas toman esos valores de referencia ($\bar{X}_i$ o $X_{i0}$).
+          </p>
+        </div>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="index.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">Portada y mapa del tema</span>
+          </a>
+          <a class="pager-link next" href="tema-2-2.html">
+            <span class="pager-dir">Siguiente →</span>
+            <span class="pager-title">2.2. Variables Explicativas Cualitativas</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
