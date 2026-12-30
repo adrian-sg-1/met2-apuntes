@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.3. Diagnosis, Validación Gráfica y Multicolinealidad — Tema 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice</button>
+    <span style="font-weight:700; font-size:0.95rem;">2.3 · Validación Gráfica y VIF</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link active" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Inicio</a>
+            <span>›</span>
+            <span>Tema 2</span>
+            <span>›</span>
+            <span class="badge">Apartado 2.3 · Validación I</span>
+          </div>
+          <h1>2.3. Diagnosis, Validación Gráfica y Multicolinealidad</h1>
+          <p class="lead">
+            Antes de dar por bueno cualquier ajuste, hay que auditar gráficamente sus residuos (para detectar falta de normalidad, curvaturas omitidas, poblaciones mezcladas o datos atípicos) y comprobar mediante $R^{-1}$ y el factor $VIF$ que no exista multicolinealidad entre las variables explicativas.
+          </p>
+        </header>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="intro-validacion">1. Validación I vs. Validación II y caso motivador (Consum)</h2>
+        <p>
+          La validación de un modelo clásico de regresión comprueba las cinco hipótesis sobre el error ($U$) y la ausencia de relación lineal entre las variables explicativas ($X_i$). En MET II se divide en dos bloques:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bloque</th>
+                <th>Hipótesis comprobadas</th>
+                <th>Apartado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Validación I</strong></td>
+                <td>
+                  1. Los errores siguen una <strong>distribución conjunta normal</strong>.<br>
+                  2. Los errores <strong>no dependen de las variables explicativas</strong> (correcta especificación).<br>
+                  3. <strong>No existe relación lineal</strong> entre variables explicativas (sin multicolinealidad).
+                </td>
+                <td><strong>2.3 (esta página)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Validación II</strong></td>
+                <td>
+                  1. Todos los errores tienen la <strong>misma varianza</strong> (homocedasticidad).<br>
+                  2. Todos los errores están <strong>incorrelacionados</strong> entre sí (no autocorrelación).
+                </td>
+                <td><a href="tema-2-4.html">2.4 (Heterocedasticidad y Autocorrelación)</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="ejemplo-consum-intro">Ejemplo motivador: Supermercados Consum (2006–2025)</h3>
+        <p>
+          Se quiere explicar el número de <strong>EMPLEADOS</strong> a partir de la facturación centrada en 3.500 millones de euros (<code>FACTURACION35 = FACTURACION − 3500</code>). Un modelo lineal ingenuo sería:
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Modelo lineal inicial (error de especificación)</span>
+          $$\text{EMPLEADOS} = \delta_0 + \delta_1 \text{FACTURACION35} + U$$
+        </div>
+        <p>
+          Al dibujar <code>EMPLEADOS</code> frente a <code>FACTURACION − 3500</code> diferenciando por periodos (<strong>PREVIO</strong>, <strong>CRISIS</strong> y <strong>COVID</strong>), aparecen claramente <strong>tres tramos temporales</strong> y <strong>curvatura</strong> en la relación. Eso nos lleva a proponer un modelo cuadrático por tramos con variables ficticias:
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Modelo ampliado con tres tramos temporales y curvatura</span>
+          $$\begin{aligned}
+          \text{EMPLEADOS} &amp;= \beta_0 + \beta_1 \text{CRISIS} + \beta_2 \text{COVID} + \beta_3 \text{FACTURACION35} \\
+          &amp;\quad + \beta_4 \text{CRISIS}\cdot\text{FACTURACION35} + \beta_5 \text{CRISIS}\cdot\text{FACTURACION35}^2 \\
+          &amp;\quad + \beta_6 \text{COVID}\cdot\text{FACTURACION35} + \beta_7 \text{COVID}\cdot\text{FACTURACION35}^2 + U
+          \end{aligned}$$
+        </div>
+
+        <!-- SECCIÓN 2 -->
+        <h2 id="analisis-grafico">2. Análisis gráfico de los residuos</h2>
+
+        <h3 id="error-vs-residuo">2.1 Error vs. residuo y residuo estudentizado ($rt_i$)</h3>
+        <p>
+          No es posible contrastar directamente las hipótesis sobre el error $U$ porque <strong>no es observable</strong>. En su lugar trabajamos con los residuos $e$, que dependen de la matriz de datos $X$ mediante la matriz idempotente $M$:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Relación entre error y residuo · Residuo estudentizado</span>
+          $$e = MU \qquad \text{donde} \qquad M = I - X(X'X)^{-1}X' = I - N$$
+          $$rt_i = \frac{e_i}{\hat{\sigma}_{(i)}\sqrt{1 - n_{ii}}}$$
+          <p class="formula-note">
+            El <strong>residuo estudentizado ($rt_i$)</strong> corrige la distinta varianza de cada residuo (a través del elemento diagonal $n_{ii}$ de la matriz sombrero $N$ y de $\hat{\sigma}_{(i)}$ sin la observación $i$). Sigue una distribución $t$ de Student y en un ajuste normal sus valores suelen estar entre <strong>$-2$ y $+2$</strong>.
+          </p>
+        </div>
+
+        <h3 id="graficos-clave">2.2 Los 5 gráficos principales y cómo leerlos</h3>
+        <p>Los gráficos de diagnóstico más importantes son:</p>
+        <ul>
+          <li><strong>Papel probabilístico normal</strong> de los residuos (comprueba normalidad).</li>
+          <li><strong>Residuos frente a las variables explicativas ($X_i$)</strong> (detecta falta de linealidad, subpoblaciones o heterocedasticidad).</li>
+          <li><strong>Residuos frente a variables no incluidas</strong> (detecta si falta un regresor importante).</li>
+          <li><strong>Residuos frente a valores estimados ($\hat{Y}$)</strong> (visión global de varianza y curvatura).</li>
+          <li><strong>Gráficos parciales de los residuos</strong> (efecto aislado de cada explicativa).</li>
+        </ul>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Regla rápida de interpretación (Nube vs. Ordenado)</div>
+          <ul>
+            <li><strong>Gráfico en nube</strong> (residuos frente a $X_i$ o $\hat{Y}$): permite detectar <strong>heterocedasticidad</strong> y <strong>error de especificación del modelo</strong>.</li>
+            <li><strong>Gráfico ordenado</strong> (residuos frente al tiempo o número de fila): permite detectar <strong>autocorrelación</strong> y <strong>error de especificación del modelo</strong>.</li>
+          </ul>
+        </div>
+
+        <h3 id="papel-normal">2.3 Papel probabilístico normal y patrones de error</h3>
+        <p>
+          La normalidad de los errores es indispensable para poder hacer contrastes de significación ($t, F$) e intervalos de confianza de las predicciones. En el <strong>papel probabilístico normal</strong> (porcentaje acumulado frente a residuos ordenados):
+        </p>
+        <ul>
+          <li><strong>Puntos alineados en una recta:</strong> se admite normalidad.</li>
+          <li><strong>Cola curvada (asimetría):</strong> suele solucionarse <strong>tomando logaritmos</strong> ($\ln Y$).</li>
+          <li><strong>Escalón o salto central entre grupos:</strong> indica mezcla de subpoblaciones → solución: <strong>separar poblaciones</strong> (variables ficticias del apartado 2.2).</li>
+        </ul>
+        <p>
+          Puedes experimentar adicionalmente con mezclas de 1 a 3 poblaciones normales en el simulador oficial de la UPV en <a href="https://statio.webs.upv.es" target="_blank" rel="noopener">statio.webs.upv.es</a>.
+        </p>
+
+        <!-- Visualización 1: Catálogo gráfico de residuos -->
+        <div id="residual-catalog-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.3.A</span>
+              <div class="visual-title">Catálogo diagnóstico: residuos estudentizados ($rt_i$) y papel normal</div>
+              <p class="visual-desc">Pulsa cada escenario para comparar cómo se ve el problema a la izquierda ($rt_i$ vs. $\hat{Y}/X$, con bandas $\pm 2$) y a la derecha en el papel probabilístico normal.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn active" data-rc-mode="ok">1. Sin problemas</button>
+              <button type="button" class="btn" data-rc-mode="log">2. Asimetría (→ ln)</button>
+              <button type="button" class="btn" data-rc-mode="two-pop">3. Dos poblaciones</button>
+              <button type="button" class="btn" data-rc-mode="nonlinear">4. Falta de linealidad</button>
+              <button type="button" class="btn" data-rc-mode="outlier">5. Dato anómalo</button>
+              <button type="button" class="btn" data-rc-mode="hetero">6. Heterocedasticidad</button>
+            </div>
+          </div>
+
+          <div class="dual-canvas">
+            <div class="canvas-wrap"><canvas id="rc-res-canvas"></canvas></div>
+            <div class="canvas-wrap"><canvas id="rc-qq-canvas"></canvas></div>
+          </div>
+          <div id="rc-note" class="live-note"></div>
+        </div>
+
+        <h3 id="resolucion-consum">2.4 Resolución del ejemplo Supermercados (Consum)</h3>
+        <p>
+          En el modelo lineal inicial de Consum, los residuos estudentizados mostraban claramente los tres tramos (<code>PREVIO</code>, <code>CRISIS</code>, <code>COVID</code>), curvatura parabólica (necesidad de <code>FACTURACION35²</code>) y pequeños saltos en el papel de probabilidad normal. Al estimar el modelo ampliado en Statgraphics se obtiene:
+        </p>
+
+        <div class="stat-output">
+          <div class="stat-output-title">Regresión Múltiple - EMPLEADOS (Consum 2006–2025, n = 20)</div>
+          <table>
+            <thead>
+              <tr>
+                <th>Parámetro</th>
+                <th>Estimación</th>
+                <th>Error Estándar</th>
+                <th>Estadístico $T$</th>
+                <th>Valor-P</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>CONSTANTE</td><td>25907,7</td><td>1285,96</td><td>20,1466</td><td>0,0000</td></tr>
+              <tr><td>CRISIS</td><td>−8144,29</td><td>1297,42</td><td>−6,27731</td><td>0,0000</td></tr>
+              <tr><td>COVID</td><td>−7415,72</td><td>1290,33</td><td>−5,74713</td><td>0,0001</td></tr>
+              <tr><td>(FACTURACION−3500)</td><td>7,85408</td><td>0,559793</td><td>14,0303</td><td>0,0000</td></tr>
+              <tr><td>CRISIS*(FACTURACION−3500)</td><td>−5,58323</td><td>0,65447</td><td>−8,53091</td><td>0,0000</td></tr>
+              <tr><td>CRISIS*(FACTURACION−3500)²</td><td>−0,00116235</td><td>0,000146248</td><td>−7,94785</td><td>0,0000</td></tr>
+              <tr><td>COVID*(FACTURACION−3500)</td><td>−4,88452</td><td>0,63418</td><td>−7,70211</td><td>0,0000</td></tr>
+              <tr><td>COVID*(FACTURACION−3500)²</td><td>−0,00013179</td><td>0,000184771</td><td>−0,713257</td><td style="color:var(--crimson);font-weight:700;">0,4893</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:0.65rem; font-size:0.78rem; color:var(--muted);">
+            ANOVA: Modelo $SC = 4{,}51045\times 10^8$ ($gl=7$, $CM = 6{,}4435\times 10^7$, $F = 3366{,}69$, Valor-P $= 0{,}0000$) &nbsp;|&nbsp; Residuo $SC = 229668$ ($gl=12$, $CM = 19139{,}0$) &nbsp;|&nbsp; $R^2 = 99{,}9491\%$, $\bar{R}^2 = 99{,}9194\%$ (frente al $99{,}7115\%$ del modelo simple). El término <code>COVID*(FACTURACION-3500)^2</code> no es significativo (Valor-P $= 0{,}4893$) y podría eliminarse.
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3 -->
+        <h2 id="multicolinealidad">3. Multicolinealidad</h2>
+
+        <h3 id="concepto-multi">3.1 Concepto y efectos desconcertantes</h3>
+        <p>
+          Se produce <strong>multicolinealidad</strong> cuando dos o más variables explicativas están relacionadas linealmente entre sí (de forma exacta o aproximada) o toman valores proporcionales en la muestra observada. Ejemplo típico:
+        </p>
+        <div class="formula-box">
+          <span class="formula-label">Ejemplo clásico de multicolinealidad</span>
+          $$\text{N. llamadas} = \beta_0 + \beta_1 \text{Población} + \beta_2 \text{N. líneas} + U$$
+        </div>
+        <p>
+          Si la multicolinealidad es <strong>exacta</strong>, no es posible invertir $(X'X)$ y no puede calcularse $b = (X'X)^{-1}X'Y$. Si es <strong>aproximada</strong> y aun así ajustamos el modelo, aparecen dos síntomas desconcertantes:
+        </p>
+        <ol>
+          <li>Las estimaciones son <strong>globalmente muy significativas</strong> (test $F$ muy alto), pero <strong>individualmente no lo son</strong> (tests $t$ bajos), o al revés.</li>
+          <li><strong>Las variables parecen explicativas o dejan de serlo según el orden</strong> en que se introducen en el modelo.</li>
+        </ol>
+
+        <h3 id="ejemplo-orden-consum">Evidencia en Consum: el orden de entrada altera la conclusión</h3>
+        <p>
+          La memoria anual de Consum incluye variables muy correlacionadas entre sí: <code>RESULTADOS</code>, <code>VENTAS</code>, <code>INVERSIONES</code>, <code>TIENDAS</code>, <code>INNOVACION</code>, <code>INV.AMBIENTE</code> y <code>SOCIOS</code>. Observa cómo cambia radicalmente la significación de <strong>RESULTADOS</strong> según el orden en la tabla ANOVA secuencial:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Orden de entrada en el modelo</th>
+                <th>SC de RESULTADOS</th>
+                <th>Razón-$F$</th>
+                <th>Valor-P</th>
+                <th>¿Parece explicativa?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1.º lugar:</strong> RESULTADOS → VENTAS → TIENDAS → SOCIOS</td>
+                <td>$5{,}13358 \times 10^8$</td>
+                <td><strong>3228,36</strong></td>
+                <td><strong>0,0000</strong></td>
+                <td>Sí (la más importante)</td>
+              </tr>
+              <tr>
+                <td><strong>4.º lugar:</strong> VENTAS → TIENDAS → SOCIOS → RESULTADOS</td>
+                <td>$310\,246$</td>
+                <td><strong>1,95</strong></td>
+                <td><strong>0,1804</strong></td>
+                <td>No (p-valor &gt; 0,05)</td>
+              </tr>
+              <tr>
+                <td><strong>2.º lugar:</strong> TIENDAS → RESULTADOS → SOCIOS → VENTAS</td>
+                <td>$31\,911{,}5$</td>
+                <td><strong>0,20</strong></td>
+                <td><strong>0,6598</strong></td>
+                <td>No (parece irrelevante)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="deteccion-vif">3.2 Detección: matriz $R$, inversa $R^{-1}$ y Factor de Inflación de la Varianza ($VIF$)</h3>
+        <p>
+          La matriz de correlación simple $R$ solo detecta multicolinealidad entre <strong>parejas</strong> de variables. Para detectar relaciones lineales entre <strong>dos o más variables</strong> se utiliza la diagonal principal de su inversa $R^{-1}$, donde aparece el <strong>Factor de Inflación de la Varianza ($VIF_i$)</strong>:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Fórmula del VIF a partir de la inversa de la matriz de correlaciones</span>
+          $$VIF_i = R_{ii}^{-1} = \frac{1}{1 - R_{i-\text{resto}}^2} \qquad \text{donde} \qquad R_{i-\text{resto}}^2 = \rho_{i-\text{resto}}^2$$
+          <p class="formula-note">
+            <strong>Regla de decisión:</strong> si algún $VIF_i \gt R_{\text{lim}}$, entonces <strong>existe multicolinealidad</strong>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th colspan="3">Tabla de umbrales UPV ($R_{\text{lim}}$)</th>
+                <th colspan="2">VIF reales en el ejemplo Consum</th>
+              </tr>
+              <tr>
+                <th>$\rho_{i-\text{resto}}$</th>
+                <th>$R^2_{i-\text{resto}}$</th>
+                <th>$R_{\text{lim}}$</th>
+                <th>Variable</th>
+                <th>VIF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>0,7000</td><td>0,4900</td><td style="color:var(--emerald);font-weight:700;">1,96</td><td>RESULTADOS</td><td><strong>24,220449</strong></td></tr>
+              <tr><td>0,8000</td><td>0,6400</td><td style="color:var(--emerald);font-weight:700;">2,78</td><td>VENTAS</td><td><strong>119,895699</strong></td></tr>
+              <tr><td>0,9000</td><td>0,8100</td><td style="color:var(--primary);font-weight:700;">5,26</td><td>INVERSIONES</td><td><strong>2,930100</strong></td></tr>
+              <tr><td>0,9487</td><td>0,9000</td><td style="color:var(--crimson);font-weight:700;">10,00</td><td>TIENDAS</td><td><strong>111,983877</strong></td></tr>
+              <tr><td>0,9900</td><td>0,9801</td><td>50,25</td><td>SOCIOS</td><td><strong>48,870965</strong></td></tr>
+              <tr><td>0,9990</td><td>0,9980</td><td>500,25</td><td colspan="2">Todos los VIF superan 1,96 → <strong>hay multicolinealidad</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-note">
+          <div class="callout-title">🔧 Errata corregida respecto a la diapositiva 30</div>
+          <p>
+            En la diapositiva original aparecía escrito «basta con que un VIF supere el $VIF_{\text{lim}}$ para que exista <em>heterocedasticidad</em>». Es una errata de redacción: el $VIF$ detecta <strong>multicolinealidad</strong> (no heterocedasticidad), tal como indica correctamente el resto de la misma diapositiva.
+          </p>
+        </div>
+
+        <!-- Visualización 2: Laboratorio VIF -->
+        <div id="vif-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.3.B</span>
+              <div class="visual-title">Curva de explosión del Factor de Inflación de la Varianza ($VIF$)</div>
+              <p class="visual-desc">Observa cómo el $VIF$ crece de forma explosiva cuando una variable explicativa puede predecirse a partir de las demás ($\rho_{i-\text{resto}} \to 1$).</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn" data-vif-rho="0.70">ρ = 0,70 (1,96)</button>
+              <button type="button" class="btn" data-vif-rho="0.80">ρ = 0,80 (2,78)</button>
+              <button type="button" class="btn" data-vif-rho="0.90">ρ = 0,90 (5,26)</button>
+              <button type="button" class="btn" data-vif-rho="0.95">ρ = 0,95 (10,0)</button>
+              <button type="button" class="btn" data-vif-rho="0.98">Consum: RESULTADOS (24,2)</button>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1;">
+              <label for="vif-rho">Correlación múltiple $\rho_{i-\text{resto}}$:</label>
+              <input id="vif-rho" type="range" min="0" max="0.98" step="0.01" value="0.85" style="flex:1; max-width:340px;">
+              <span id="vif-rho-val" class="val-pill">0.85</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="vif-canvas"></canvas>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">$R^2_{i-\text{resto}}$</span><span id="vif-kpi-r2" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$VIF_i$</span><span id="vif-kpi-val" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">Inflación de $s_{b_i}$</span><span id="vif-kpi-se" class="kpi-value">—</span></div>
+            <div class="kpi-box" style="grid-column: span 2;"><span class="kpi-label">Diagnóstico</span><span id="vif-kpi-diag" class="kpi-value">—</span></div>
+          </div>
+        </div>
+
+        <h3 id="soluciones-multi">3.3 Soluciones al problema de la multicolinealidad</h3>
+        <ul>
+          <li><strong>Regresión PLS</strong> (mínimos cuadrados parciales).</li>
+          <li><strong>Eliminar variables explicativas</strong> altamente correlacionadas con las demás.</li>
+          <li><strong>Métodos de regularización:</strong> Ridge, LASSO y Elastic Net.</li>
+          <li><strong>Sustituir las variables por sus incrementos</strong> (por ejemplo, diferencias interanuales en series crecientes).</li>
+        </ul>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="tema-2-2.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">2.2. Variables Explicativas Cualitativas</span>
+          </a>
+          <a class="pager-link next" href="tema-2-4.html">
+            <span class="pager-dir">Siguiente →</span>
+            <span class="pager-title">2.4. Heterocedasticidad y Autocorrelación</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
