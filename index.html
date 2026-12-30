@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MET II: Tema 2 (Regresión Lineal) y Tema 3 (Regresión Logística)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+  <style>
+    .concept-svg { width: 100%; height: auto; display: block; }
+    .concept-node { cursor: pointer; transition: transform 0.15s ease; }
+    .concept-node rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.8; rx: 10; transition: stroke 0.15s ease, fill 0.15s ease; }
+    .concept-node:hover rect, .concept-node.active-node rect { stroke: var(--primary); fill: var(--primary-soft); stroke-width: 2.4; }
+    .concept-node.t3-node rect { stroke: var(--emerald-border); }
+    .concept-node.t3-node:hover rect, .concept-node.t3-node.active-node rect { stroke: var(--emerald); fill: var(--emerald-soft); }
+    .concept-node text.cn-num { fill: var(--primary); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; }
+    .concept-node.t3-node text.cn-num { fill: var(--emerald); }
+    .concept-node text.cn-title { fill: var(--ink); font-family: var(--font-sans); font-size: 13px; font-weight: 700; }
+    .concept-node text.cn-sub { fill: var(--muted); font-family: var(--font-sans); font-size: 11px; }
+    .concept-arrow { stroke: var(--axis, #8c959f); stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+  </style>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice</button>
+    <span style="font-weight:700; font-size:0.95rem;">MET II · Temas 2 y 3</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link active" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <span class="badge">MET II · UPV</span>
+            <span>Tema 2 completo (2.1–2.5) y Tema 3</span>
+          </div>
+          <h1>Regresión Lineal y Regresión Logística</h1>
+          <p class="lead">
+            Guía completa e interactiva de los Temas 2 y 3 de Modelos Estadísticos para la Toma de Decisiones II: formulación MCO, variables ficticias, validación gráfica y multicolinealidad, perturbaciones no esféricas, validación cruzada y regresión logística binaria con Máxima Verosimilitud.
+          </p>
+        </header>
+
+        <h2 id="mapa-conceptual">Mapa conceptual interactivo del curso</h2>
+        <p>
+          El recorrido sigue un orden lógico: construir el modelo lineal (<strong>2.1–2.2</strong>), auditar residuos y multicolinealidad (<strong>2.3</strong>), corregir problemas en la matriz de varianzas (<strong>2.4</strong>), validar y seleccionar el mejor modelo (<strong>2.5</strong>) y dar el salto a respuestas cualitativas con el modelo <em>logit</em> (<strong>Tema 3</strong>).
+        </p>
+
+        <div id="home-concept-map" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Esquema interactivo</span>
+              <div class="visual-title">Recorrido completo: Tema 2 (2.1–2.5) → Tema 3</div>
+              <p class="visual-desc">Pasa el ratón o haz clic sobre cualquier módulo para ver qué resuelve y abrir sus apuntes.</p>
+            </div>
+          </div>
+
+          <svg class="concept-svg" viewBox="0 0 760 288" role="img" aria-label="Mapa conceptual de los 6 módulos del curso">
+            <defs>
+              <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#8c959f"></polygon>
+              </marker>
+            </defs>
+
+            <!-- Flechas fila 1 -->
+            <path class="concept-arrow" d="M 232 68 L 266 68"></path>
+            <path class="concept-arrow" d="M 490 68 L 524 68"></path>
+            <!-- Transición fila 1 -> fila 2 -->
+            <path class="concept-arrow" d="M 640 120 L 640 138 L 120 138 L 120 156"></path>
+            <!-- Flechas fila 2 -->
+            <path class="concept-arrow" d="M 232 212 L 266 212"></path>
+            <path class="concept-arrow" d="M 490 212 L 524 212"></path>
+
+            <!-- Fila 1 -->
+            <g class="concept-node" data-node="2.1" transform="translate(10, 16)">
+              <rect width="222" height="104"></rect>
+              <text class="cn-num" x="14" y="25">APARTADO 2.1</text>
+              <text class="cn-title" x="14" y="48">Modelo MCO e Inferencia</text>
+              <text class="cn-sub" x="14" y="68">Hipótesis clásicas, 5 formas</text>
+              <text class="cn-sub" x="14" y="84">funcionales, R², tests t y F</text>
+            </g>
+
+            <g class="concept-node" data-node="2.2" transform="translate(268, 16)">
+              <rect width="222" height="104"></rect>
+              <text class="cn-num" x="14" y="25">APARTADO 2.2</text>
+              <text class="cn-title" x="14" y="48">Variables Ficticias (Dummy)</text>
+              <text class="cn-sub" x="14" y="68">Regla k−1, dos rectas,</text>
+              <text class="cn-sub" x="14" y="84">método sistemático de 5 pasos</text>
+            </g>
+
+            <g class="concept-node" data-node="2.3" transform="translate(526, 16)">
+              <rect width="224" height="104"></rect>
+              <text class="cn-num" x="14" y="25">APARTADO 2.3 · NUEVO</text>
+              <text class="cn-title" x="14" y="48">Validación Gráfica y VIF</text>
+              <text class="cn-sub" x="14" y="68">rtᵢ, papel normal, caso Consum,</text>
+              <text class="cn-sub" x="14" y="84">R⁻¹ y multicolinealidad</text>
+            </g>
+
+            <!-- Fila 2 -->
+            <g class="concept-node" data-node="2.4" transform="translate(10, 160)">
+              <rect width="222" height="104"></rect>
+              <text class="cn-num" x="14" y="25">APARTADO 2.4</text>
+              <text class="cn-title" x="14" y="48">Perturbaciones No Esféricas</text>
+              <text class="cn-sub" x="14" y="68">Heterocedasticidad, Autocorrel.,</text>
+              <text class="cn-sub" x="14" y="84">White, DW, MCP, Prais-Winsten</text>
+            </g>
+
+            <g class="concept-node" data-node="2.5" transform="translate(268, 160)">
+              <rect width="222" height="104"></rect>
+              <text class="cn-num" x="14" y="25">APARTADO 2.5</text>
+              <text class="cn-title" x="14" y="48">Validación y Selección</text>
+              <text class="cn-sub" x="14" y="68">Cross-validation, under/overfit,</text>
+              <text class="cn-sub" x="14" y="84">Stepwise, R̄², Cp, AIC y BIC</text>
+            </g>
+
+            <g class="concept-node t3-node" data-node="3" transform="translate(526, 160)">
+              <rect width="224" height="104"></rect>
+              <text class="cn-num" x="14" y="25">TEMA 3 · NUEVO</text>
+              <text class="cn-title" x="14" y="48">Regresión Logística</text>
+              <text class="cn-sub" x="14" y="68">Logit, Odds Ratio, MV, Wald/RV,</text>
+              <text class="cn-sub" x="14" y="84">matriz confusión y McFadden</text>
+            </g>
+          </svg>
+
+          <div id="concept-map-detail" class="live-note"></div>
+        </div>
+
+        <h2 id="apartados">Los seis módulos del temario</h2>
+        <div class="card-grid">
+          <a class="topic-card" href="tema-2-1.html">
+            <span class="topic-card-num">PUNTO 2.1</span>
+            <h3>Modelo de Regresión Lineal Múltiple y MCO</h3>
+            <p>Distribución condicional, triple significado de $U$, 5 formas funcionales, estimación matricial, $R^2$ vs. $\bar{R}^2$, intervalos, contrastes ($F, t, F$ parcial), predicción y modelo centrado.</p>
+            <span class="topic-card-cta">Abrir apuntes + 2 labs interactivos →</span>
+          </a>
+
+          <a class="topic-card" href="tema-2-2.html">
+            <span class="topic-card-num">PUNTO 2.2</span>
+            <h3>Variables Explicativas Cualitativas (Variables Ficticias)</h3>
+            <p>Codificación $0/1$ sin multicolinealidad ($k-1$), dos rectas con interacciones, variables de impulso para atípicos y el método de 5 pasos.</p>
+            <span class="topic-card-cta">Abrir apuntes + simulador de rectas →</span>
+          </a>
+
+          <a class="topic-card" href="tema-2-3.html">
+            <span class="topic-card-num">PUNTO 2.3 · VALIDACIÓN I</span>
+            <h3>Diagnosis, Validación Gráfica y Multicolinealidad</h3>
+            <p>Residuos estudentizados ($rt_i$), papel probabilístico normal, lectura nube vs. ordenado, caso Consum (2006–2025), matriz $R^{-1}$, factor $VIF$ y soluciones.</p>
+            <span class="topic-card-cta">Abrir apuntes + catálogo y lab VIF →</span>
+          </a>
+
+          <a class="topic-card" href="tema-2-4.html">
+            <span class="topic-card-num">PUNTO 2.4 · VALIDACIÓN II</span>
+            <h3>Heterocedasticidad y Autocorrelación</h3>
+            <p>Perturbaciones no esféricas ($\Omega \neq \sigma^2 I$), contrastes (White, BP, GQ, Durbin-Watson, $h$, BG) y correcciones (MCP, Prais-Winsten, HAC).</p>
+            <span class="topic-card-cta">Abrir apuntes + simulador DW →</span>
+          </a>
+
+          <a class="topic-card" href="tema-2-5.html">
+            <span class="topic-card-num">PUNTO 2.5</span>
+            <h3>Validación y Selección de Modelos</h3>
+            <p>Validación cruzada (Holdout, $k$-Fold, LOO, Monte Carlo), sesgo vs. sobreajuste ($ME, RMSE, MAE$), Stepwise y criterios $\bar{R}^2, C_p, AIC, BIC$.</p>
+            <span class="topic-card-cta">Abrir apuntes + lab de sobreajuste →</span>
+          </a>
+
+          <a class="topic-card" href="tema-3.html" style="border-color: var(--emerald-border);">
+            <span class="topic-card-num" style="color: var(--emerald);">TEMA 3 · UD3</span>
+            <h3>Regresión Logística</h3>
+            <p>Modelo <em>logit</em> binomial, Odds Ratios ($e^{\beta_i}$), Máxima Verosimilitud (chincheta), Desviación, Wald y RV, matriz de confusión, pseudo-$R^2$ de McFadden y caso INE 2015.</p>
+            <span class="topic-card-cta" style="color: var(--emerald);">Abrir apuntes + 3 labs interactivos →</span>
+          </a>
+        </div>
+
+        <h2 id="chuleta-examen">Chuleta rápida de examen: ¿qué test o criterio usar?</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pregunta del ejercicio</th>
+                <th>Herramienta / Criterio</th>
+                <th>Apartado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>¿Es el modelo lineal útil en conjunto?</td>
+                <td>Test $F$ global de la tabla ANOVA ($H_0: \beta_1 = \dots = \beta_k = 0$)</td>
+                <td><a href="tema-2-1.html#contraste-global">2.1 (§5.1)</a></td>
+              </tr>
+              <tr>
+                <td>¿Influye una variable / un grupo de $r$ variables?</td>
+                <td>Test $t$ individual / Test $F$ parcial ($\Delta SCR$)</td>
+                <td><a href="tema-2-1.html#contraste-individual">2.1 (§5.2–5.3)</a></td>
+              </tr>
+              <tr>
+                <td>¿Cómo interpreto $\beta_i$ con categorías ($0/1$)?</td>
+                <td>Método en 5 pasos (referencia vs. regla de la «Diferencia»)</td>
+                <td><a href="tema-2-2.html#cinco-pasos">2.2 (§3)</a></td>
+              </tr>
+              <tr>
+                <td>¿Son normales los residuos o hay mezcla de poblaciones?</td>
+                <td>Papel probabilístico normal y $rt_i$ (cola → $\ln$; salto → ficticias)</td>
+                <td><a href="tema-2-3.html#papel-normal">2.3 (§2.3)</a></td>
+              </tr>
+              <tr>
+                <td>¿Hay multicolinealidad entre las explicativas?</td>
+                <td>$VIF_i = R_{ii}^{-1} = 1/(1-R_{i-\text{resto}}^2) \gt R_{\text{lim}}$ (umbral UPV $1{,}96$ / clásico $10$)</td>
+                <td><a href="tema-2-3.html#deteccion-vif">2.3 (§3.2)</a></td>
+              </tr>
+              <tr>
+                <td>¿Cambia la varianza del error (corte transversal)?</td>
+                <td>Goldfeld-Quandt, Breusch-Pagan o White; corregir con MCP o errores HC</td>
+                <td><a href="tema-2-4.html#heterocedasticidad">2.4 (§2)</a></td>
+              </tr>
+              <tr>
+                <td>¿Están correlacionados los errores en el tiempo?</td>
+                <td>Durbin-Watson ($DW \approx 2$), $h$ de Durbin (si hay $Y_{t-1}$) o Breusch-Godfrey</td>
+                <td><a href="tema-2-4.html#autocorrelacion">2.4 (§3)</a></td>
+              </tr>
+              <tr>
+                <td>¿Qué modelo lineal elijo con la misma $Y$ vs. distinta $Y$?</td>
+                <td>Misma $Y$: $\bar{R}^2, CMR, C_p, AIC, BIC$. Distinta $Y$ ($\ln Y$): validar residuos</td>
+                <td><a href="tema-2-5.html#misma-y">2.5 (§3)</a></td>
+              </tr>
+              <tr>
+                <td>¿Cómo estimo y contrasto una variable respuesta $0/1$?</td>
+                <td>Logit por MV; Desviación global, Wald ($|z|\gt 1{,}96$) y RV ($-2\ln rv \sim \chi_r^2$)</td>
+                <td><a href="tema-3.html#pruebas-hipotesis">Tema 3 (§4)</a></td>
+              </tr>
+              <tr>
+                <td>¿Cómo valoro un modelo logístico?</td>
+                <td>Significación/signo primero; luego matriz de confusión y McFadden ($0{,}2\text{–}0{,}4$)</td>
+                <td><a href="tema-3.html#bondad-ajuste-logistica">Tema 3 (§5)</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <nav class="pager" aria-label="Paginación">
+          <span></span>
+          <a class="pager-link next" href="tema-2-1.html">
+            <span class="pager-dir">Empezar Tema 2 →</span>
+            <span class="pager-title">2.1. Modelo de Regresión Lineal Múltiple y MCO</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
