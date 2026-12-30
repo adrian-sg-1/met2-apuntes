@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.2. Variables Explicativas Cualitativas (Variables Ficticias) — Tema 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice del Tema</button>
+    <span style="font-weight:700; font-size:0.95rem;">2.2 · Variables Ficticias</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link active" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Tema 2</a>
+            <span>›</span>
+            <span class="badge">Apartado 2.2</span>
+          </div>
+          <h1>2.2. Variables Explicativas Cualitativas (Variables Ficticias)</h1>
+          <p class="lead">
+            Cómo introducir categorías no numéricas (sexo, sector, trimestre, suceso atípico) en una regresión mediante indicadores $0/1$, evitando la trampa de la multicolinealidad y dominando el método de los 5 pasos para definir cada parámetro en examen.
+          </p>
+        </header>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="intro-dummy">1. Introducción de variables cualitativas y la trampa de la multicolinealidad</h2>
+
+        <h3 id="que-son">1.1 ¿Para qué sirven las variables ficticias (<em>Dummy</em>)?</h3>
+        <p>
+          En una regresión no podemos meter directamente texto ni códigos arbitrarios como «1 = Norte, 2 = Sur, 3 = Este», porque estaríamos imponiendo falsamente que el Este vale el triple que el Norte. Para incorporar variables categóricas se construyen <strong>variables ficticias</strong> (o <em>dummy</em>): variables binarias que toman solo los valores $0$ o $1$:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Definición de variable ficticia</span>
+          $$D_i = \begin{cases} 1 &amp; \text{si la observación pertenece a la categoría } i \\ 0 &amp; \text{en caso contrario} \end{cases}$$
+        </div>
+
+        <p>
+          Su gran ventaja frente a estimar regresiones separadas por subgrupos es que permiten reunir todas las subpoblaciones en <strong>un único modelo conjunto</strong> (conservando todos los grados de libertad) y contrastar estadísticamente si difieren en <strong>nivel</strong> (ordenada en el origen) o en <strong>pendiente</strong> (interacción).
+        </p>
+
+        <h3 id="regla-k-1">1.2 La regla de $k - 1$ y el nivel de referencia</h3>
+        <p>
+          Si una variable cualitativa tiene $k$ categorías posibles y el modelo incluye término independiente $\beta_0$, <strong>deben introducirse exactamente $k - 1$ variables ficticias</strong>.
+        </p>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">⚠️ La trampa de la multicolinealidad exacta (<em>Dummy Variable Trap</em>)</div>
+          <p>
+            Si incluyes las $k$ ficticias a la vez junto con la constante $\beta_0$, para toda observación se cumple que $D_1 + D_2 + \cdots + D_k = 1$, que coincide exactamente con la columna de unos de la matriz $X$. Esto crea una relación lineal exacta, hace singular a $(X'X)$ e impide calcular $b = (X'X)^{-1}X'Y$.
+          </p>
+        </div>
+
+        <p>
+          La categoría que se deja fuera —aquella en la que todas las ficticias valen $0$— se denomina <strong>grupo o nivel de referencia</strong>. Todos los coeficientes de las ficticias medirán <strong>diferencias respecto a esa categoría base</strong>.
+        </p>
+
+        <h3 id="dos-rectas">1.3 Interacción entre ficticias y cuantitativas (dos rectas en un modelo)</h3>
+        <p>
+          El modelo más general incluye las $k - 1$ ficticias, las variables cuantitativas y el <strong>producto (interacción)</strong> entre ficticias y cuantitativas. Para una ficticia $D_2$ (por ejemplo, $\text{HOMBRE} = 1$, $\text{MUJER} = 0$) y una cuantitativa $X$ (años de experiencia):
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Modelo completo con cambio de nivel y de pendiente</span>
+          $$Y = \gamma_0 + \gamma_1 D_2 + \gamma_2 X + \gamma_3 (D_2 \cdot X) + U$$
+          $$\begin{aligned}
+          \text{Grupo de referencia } (D_2 = 0): \quad &amp; E[Y] = \gamma_0 + \gamma_2 X \\
+          \text{Grupo alternativo } (D_2 = 1): \quad &amp; E[Y] = (\gamma_0 + \gamma_1) + (\gamma_2 + \gamma_3) X
+          \end{aligned}$$
+        </div>
+
+        <ul>
+          <li><strong>$\gamma_1$ (Efecto aditivo / cambio de nivel):</strong> diferencia en la ordenada en el origen del grupo $D_2 = 1$ respecto al grupo de referencia $D_2 = 0$.</li>
+          <li><strong>$\gamma_3$ (Efecto multiplicativo / cambio de pendiente):</strong> diferencia en la pendiente de $X$ del grupo $D_2 = 1$ respecto al grupo de referencia $D_2 = 0$.</li>
+        </ul>
+
+        <!-- Visualización: Dos rectas en un modelo -->
+        <div id="dummy-lines-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.2.A</span>
+              <div class="visual-title">Simulador de dos rectas en un único modelo</div>
+              <p class="visual-desc">Prueba los cuatro escenarios clásicos de contraste ($H_0: \gamma_3 = 0$, $H_0: \gamma_1 = 0$, etc.) o ajusta cada parámetro manualmente.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn active" data-dl-preset="full">Modelo completo ($\gamma_1 \neq 0, \gamma_3 \neq 0$)</button>
+              <button type="button" class="btn" data-dl-preset="parallel">Rectas paralelas ($\gamma_3 = 0$)</button>
+              <button type="button" class="btn" data-dl-preset="same-origin">Mismo origen ($\gamma_1 = 0$)</button>
+              <button type="button" class="btn" data-dl-preset="same">Una sola recta ($\gamma_1 = \gamma_3 = 0$)</button>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="dl-g0">$\gamma_0$:</label>
+              <input id="dl-g0" type="range" min="5" max="45" step="1" value="20">
+              <span id="dl-g0-val" class="val-pill">20</span>
+            </div>
+            <div class="control-group">
+              <label for="dl-g1">$\gamma_1$ (nivel):</label>
+              <input id="dl-g1" type="range" min="-15" max="30" step="1" value="12">
+              <span id="dl-g1-val" class="val-pill">12</span>
+            </div>
+            <div class="control-group">
+              <label for="dl-g2">$\gamma_2$ (pendiente base):</label>
+              <input id="dl-g2" type="range" min="0" max="6" step="0.5" value="3">
+              <span id="dl-g2-val" class="val-pill">3.0</span>
+            </div>
+            <div class="control-group">
+              <label for="dl-g3">$\gamma_3$ (interacción):</label>
+              <input id="dl-g3" type="range" min="-3" max="4" step="0.5" value="2">
+              <span id="dl-g3-val" class="val-pill">2.0</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="dummy-canvas"></canvas>
+          </div>
+          <div id="dl-equations" class="live-note"></div>
+        </div>
+
+        <!-- SECCIÓN 2 -->
+        <h2 id="formas-especiales">2. Formas especiales de definir variables ficticias</h2>
+        <p>
+          Además de comparar cada categoría con una única categoría base, en los exámenes aparecen tres variantes muy útiles:
+        </p>
+        <ol>
+          <li>
+            <strong>Codificación acumulativa o secuencial (variables ordinales / estacionalidad):</strong> cuando las categorías siguen un orden natural (ej. trimestres $1, 2, 3, 4$), se define $\text{TRIM}_i = 1$ si el dato pertenece al trimestre $i$ <em>o posterior</em>, y $0$ en caso contrario. Así cada parámetro mide la diferencia respecto al <strong>trimestre inmediatamente anterior</strong> en vez de frente al primero.
+          </li>
+          <li>
+            <strong>Agrupación de categorías:</strong> se asigna $1$ a un bloque de modalidades con un rasgo común (ej. $\text{PÚBLICAS} = 1$ para juegos de LAE y $0$ para operadores privados) para resumir la comparación en una sola variable.
+          </li>
+          <li>
+            <strong>Variables ficticias de impulso o intervención (datos atípicos):</strong> cuando un suceso excepcional altera una sola observación (ej. un mes de huelga pesquera), se define $\text{HUELGA} = 1$ únicamente en ese periodo y $0$ en el resto:
+            $$Y = \beta_0 + \beta_1 \text{HUELGA} + \beta_2 X + U$$
+          </li>
+        </ol>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">⚠️ Pregunta trampa (Autoevaluación 2): ¿debe multiplicarse $\text{HUELGA}$ por $X$?</div>
+          <p>
+            <strong>No.</strong> Una variable de impulso que vale $1$ en una sola observación sirve para absorber ese salto puntual ($\beta_1$) sin contaminar la pendiente $\beta_2$ del resto de la muestra. Con un único punto muestral es matemáticamente imposible estimar una pendiente propia mediante interacción ($\text{HUELGA} \cdot X$).
+          </p>
+        </div>
+
+        <!-- Visualización: Dummy de impulso -->
+        <div class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.2.B</span>
+              <div class="visual-title">Efecto de una variable de impulso sobre un dato atípico</div>
+              <p class="visual-desc">Activa y desactiva la variable <code>HUELGA</code> para ver cómo protege la pendiente $\beta_2$ frente a un mes anómalo.</p>
+            </div>
+          </div>
+          <div class="controls-bar">
+            <label class="control-group" style="cursor:pointer;">
+              <input id="impulse-toggle" type="checkbox" checked>
+              <span>Incluir variable ficticia de impulso <code>HUELGA = 1</code> en el mes anómalo</span>
+            </label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="impulse-canvas"></canvas>
+          </div>
+          <div id="impulse-note" class="live-note"></div>
+        </div>
+
+        <!-- SECCIÓN 3 -->
+        <h2 id="cinco-pasos">3. Método sistemático en 5 pasos para definir los parámetros</h2>
+        <p>
+          En los exámenes de MET II, definir con precisión milimétrica cada $\beta_i$ exige aplicar este protocolo sin saltarse ningún paso:
+        </p>
+        <ol>
+          <li><strong>Paso 1 — Identificar las poblaciones y codificar:</strong> enumera todos los grupos del problema y anota qué valor ($0$ o $1$) toma cada ficticia en cada uno.</li>
+          <li><strong>Paso 2 — Desagregar el modelo por subgrupos:</strong> sustituye los $0$ y $1$ en $E[Y]$ para obtener una ecuación simplificada por grupo y agrupa entre paréntesis los parámetros que comparten factor común: ej. $(\beta_0 + \beta_1) + (\beta_3 + \beta_4)X$.</li>
+          <li><strong>Paso 3 — Definir los parámetros del modelo más simple (Referencia):</strong> el submodelo donde todas las ficticias valen $0$ es la referencia. Define su constante y sus pendientes con las reglas del Tema 2.1 (atento a si las $X$ están centradas).</li>
+          <li><strong>Paso 4 — Definir los acompañantes con la regla de la «Diferencia»:</strong> para cada parámetro desconocido que acompaña entre paréntesis a otro ya definido:
+            <ul>
+              <li>Empieza siempre por la palabra <strong>«Diferencia...»</strong>.</li>
+              <li>Copia literalmente la definición del parámetro compañero ya definido.</li>
+              <li>Sustituye «grupo de referencia» por «del [grupo actual] respecto al [grupo de referencia]».</li>
+            </ul>
+          </li>
+          <li><strong>Paso 5 — Revisar tras el contraste de significación (¡Crucial!):</strong> si al estimar algún parámetro resulta no significativo ($\text{Valor-P} \gt \alpha$), elimínalo tanto del modelo general como del submodelo correspondiente. Si al quitar una interacción (ej. $\beta_5 = 0$ en el modelo de I+D) una pendiente base ($\beta_3$) queda sola en dos submodelos (AAPP y Centros Superiores), su definición pasa a englobar conjuntamente a ambos grupos (rectas paralelas).</li>
+        </ol>
+
+        <h3 id="contrastes-no-referencia">Contrastes de hipótesis entre grupos no referencia (Autoevaluación 4)</h3>
+        <p>
+          La tabla de estimación contrasta directamente cada grupo frente a la referencia ($\beta_i = 0$). Cuando el examen pregunta por la comparación entre <strong>dos grupos que no son la referencia</strong> (o por restricciones entre parámetros), la técnica consiste en escribir las ecuaciones de ambos submodelos e igualarlas:
+        </p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Pregunta sobre Gasto en I+D (con $\beta_5$ ya eliminado)</th>
+                <th>Planteamiento en submodelos</th>
+                <th>Hipótesis nula ($H_0$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>¿El gasto medio con 25.000 empleados es igual en Centros Superiores que en Empresa Privada?</td>
+                <td>$\beta_0 + \beta_2 = \beta_0 + \beta_1$</td>
+                <td>$H_0: \beta_1 = \beta_2$ (o $\beta_1 - \beta_2 = 0$)</td>
+              </tr>
+              <tr>
+                <td>¿El gasto marginal por empleado es el doble en sector privado que en AAPP?</td>
+                <td>$\beta_3 + \beta_4 = 2\beta_3$</td>
+                <td>$H_0: \beta_3 = \beta_4$</td>
+              </tr>
+              <tr>
+                <td>¿AAPP y Centros Superiores tienen exactamente el mismo comportamiento?</td>
+                <td>$\beta_0 + \beta_3 X = (\beta_0 + \beta_2) + \beta_3 X$</td>
+                <td>$H_0: \beta_2 = 0$ (y $\beta_5 = 0$ en el completo)</td>
+              </tr>
+              <tr>
+                <td>¿La entidad que realiza la I+D afecta a la relación gasto-personal?</td>
+                <td>Todos los submodelos coinciden</td>
+                <td>$H_0: \beta_1 = \beta_2 = \beta_4 = \beta_5 = 0$</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SECCIÓN 4 -->
+        <h2 id="dos-cualitativas">4. Modelos con dos o más variables cualitativas</h2>
+        <p>
+          Cuando intervienen dos factores cualitativos $A$ (con $I$ niveles) y $B$ (con $J$ niveles), se introducen $I - 1$ ficticias para $A$, $J - 1$ para $B$ y $(I - 1)(J - 1)$ productos cruzados para recoger la interacción entre ambos factores.
+        </p>
+        <p>
+          En el <strong>Ejemplo 3</strong> ($\text{SEXO}$ con 2 niveles y $\text{EDAD}$ con 4 tramos: $16\text{-}29$, $30\text{-}44$, $45\text{-}64$, $\ge 65$), tomando como referencia a los <strong>Hombres de 16 a 29 años</strong>:
+        </p>
+
+        <div class="formula-box">
+          <span class="formula-label">Modelo completo con dos factores cualitativos e interacciones</span>
+          $$\text{GASTO} = \mu + \beta_1 \text{MUJER} + \alpha_1 \text{E30a44} + \alpha_2 \text{E45a64} + \alpha_3 \text{E65m} + \gamma_1 (\text{E30a44}\cdot\text{MUJER}) + \gamma_2 (\text{E45a64}\cdot\text{MUJER}) + \gamma_3 (\text{E65m}\cdot\text{MUJER}) + U$$
+        </div>
+
+        <!-- Visualización interactiva: Matriz 2x4 -->
+        <div id="matrix-sexo-edad" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Tabla interactiva 2.2.C</span>
+              <div class="visual-title">Descomposición de medias por Sexo × Edad (Ejemplo 3)</div>
+              <p class="visual-desc">Haz clic en cualquier celda de la tabla para ver cómo se suman los parámetros y qué aísla exactamente cada $\gamma_i$.</p>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin:0.5rem 0;">
+            <table class="matrix-grid">
+              <thead>
+                <tr>
+                  <th>Sexo \ Edad</th>
+                  <th>16 a 29 años (Ref.)</th>
+                  <th>30 a 44 años</th>
+                  <th>45 a 64 años</th>
+                  <th>65 o más años</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Hombre (Ref.)</th>
+                  <td><button type="button" class="matrix-cell-btn selected" data-cell="H-16">$\mu$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="H-30">$\mu + \alpha_1$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="H-45">$\mu + \alpha_2$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="H-65">$\mu + \alpha_3$</button></td>
+                </tr>
+                <tr>
+                  <th>Mujer</th>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="M-16">$\mu + \beta_1$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="M-30">$\mu + \beta_1 + \alpha_1 + \gamma_1$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="M-45">$\mu + \beta_1 + \alpha_2 + \gamma_2$</button></td>
+                  <td><button type="button" class="matrix-cell-btn" data-cell="M-65">$\mu + \beta_1 + \alpha_3 + \gamma_3$</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="matrix-cell-detail" class="live-note">
+            <strong>Hombre 16–29 (Referencia):</strong> $\mu$. Es la categoría base donde todas las variables ficticias valen 0.
+          </div>
+        </div>
+
+        <ul>
+          <li><strong>$\mu$:</strong> gasto medio del grupo de referencia (hogares sustentados por hombres de 16 a 29 años).</li>
+          <li><strong>$\alpha_i$:</strong> diferencia de gasto de los hombres del tramo de edad $i$ respecto a los hombres de 16 a 29 años.</li>
+          <li><strong>$\beta_1$:</strong> diferencia de gasto de las mujeres respecto a los hombres dentro del tramo de referencia (16 a 29 años).</li>
+          <li><strong>$\gamma_i$ (Interacción entre cualitativas, <code>Autoevaluación 5</code>):</strong> despejando de la celda $(\text{Mujer}, 45\text{-}64)$, se tiene $\gamma_2 = E[\text{GASTO}_{\text{Mujer}, 45\text{-}64}] - (\mu + \beta_1 + \alpha_2)$. Mide la diferencia específica entre el gasto real de las mujeres de 45 a 64 años y lo que cabría esperar sumando únicamente el efecto de ser mujer ($\beta_1$) y el efecto de tener 45–64 años ($\alpha_2$).</li>
+        </ul>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="tema-2-1.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">2.1. Modelo de Regresión Lineal Múltiple y MCO</span>
+          </a>
+          <a class="pager-link next" href="tema-2-3.html">
+            <span class="pager-dir">Siguiente →</span>
+            <span class="pager-title">2.3. Validación Gráfica y Multicolinealidad</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
