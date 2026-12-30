@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.5. Validación y Selección de Modelos de Regresión — Tema 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/common.js"></script>
+  <script defer src="assets/visuals.js"></script>
+</head>
+<body>
+  <div id="reading-progress" class="reading-progress"></div>
+
+  <div class="mobile-topbar">
+    <button id="mobile-menu-btn" class="menu-btn" type="button">☰ Índice del Tema</button>
+    <span style="font-weight:700; font-size:0.95rem;">2.5 · Validación y Selección</span>
+    <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+  </div>
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-header">
+        <a href="index.html" class="brand">
+          <span class="brand-kicker">MET II · Apuntes UPV</span>
+          <span class="brand-title">Regresión Lineal y Logística</span>
+        </a>
+        <button class="theme-toggle" data-theme-toggle type="button">🌙</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Apartados del temario</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html"><span class="nav-num">0.</span><span>Portada y mapa del curso</span></a></li>
+          <li><a class="nav-link" href="tema-2-1.html"><span class="nav-num">2.1</span><span>Regresión Lineal Múltiple y MCO</span></a></li>
+          <li><a class="nav-link" href="tema-2-2.html"><span class="nav-num">2.2</span><span>Variables Ficticias (Cualitativas)</span></a></li>
+          <li><a class="nav-link" href="tema-2-3.html"><span class="nav-num">2.3</span><span>Validación Gráfica y Multicolinealidad</span></a></li>
+          <li><a class="nav-link" href="tema-2-4.html"><span class="nav-num">2.4</span><span>Heterocedasticidad y Autocorrelación</span></a></li>
+          <li><a class="nav-link active" href="tema-2-5.html"><span class="nav-num">2.5</span><span>Validación y Selección de Modelos</span></a></li>
+        </ul>
+        <div class="sidebar-divider"></div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="tema-3.html"><span class="nav-num">T3</span><span>Regresión Logística</span></a></li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">En esta página</div>
+        <ul id="page-toc" class="toc-list"></ul>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main-content">
+        <header class="page-header">
+          <div class="breadcrumb">
+            <a href="index.html">Tema 2</a>
+            <span>›</span>
+            <span class="badge">Apartado 2.5</span>
+          </div>
+          <h1>2.5. Validación y Selección de Modelos de Regresión</h1>
+          <p class="lead">
+            Cómo comprobar que un modelo cumple las cinco hipótesis del error, medir si predice bien fuera de la muestra (<em>cross-validation</em>), evitar tanto la falta de ajuste como el sobreajuste, y elegir el mejor modelo con Stepwise, $\bar{R}^2$, $C_p$, $AIC$ y $BIC$.
+          </p>
+        </header>
+
+        <!-- SECCIÓN 1 -->
+        <h2 id="validacion-integral">1. Validación integral del modelo de regresión</h2>
+        <p>
+          Antes de usar un modelo para interpretar coeficientes o hacer predicciones, debemos verificar dos cosas complementarias: que sus residuos respetan las hipótesis teóricas (<strong>validación interna</strong>) y que su precisión sobrevive ante datos nuevos (<strong>validación externa</strong>).
+        </p>
+
+        <h3 id="validacion-interna">1.1 Validación interna: comprobación de las 5 hipótesis del error</h3>
+        <p>Una vez estimados los parámetros con toda la muestra, auditamos los residuos $e_i = Y_i - \hat{Y}_i$:</p>
+        <ol>
+          <li><strong>Media nula ($E(U_i) = 0$):</strong> si se estima por MCO con constante $\beta_0$, el método garantiza algebraicamente que $\sum e_i = 0$ y no hace falta contrastarlo. Si se usa Máxima Verosimilitud u otro método, sí debe comprobarse.</li>
+          <li><strong>Homocedasticidad ($\text{Var}(U_i) = \sigma^2$):</strong> se contrasta regresando $e_i^2$ o $\ln(e_i^2)$ frente a los regresores (Breusch-Pagan, White) y examinando los gráficos de residuos frente a $\hat{Y}_i$ y frente a cada $X_i$.</li>
+          <li><strong>Incorrelación ($\text{Cov}(U_i, U_j) = 0$):</strong> se inspeccionan las funciones de autocorrelación simple (FAS) y parcial (FAP) de los residuos (basta un retardo significativo con sentido económico) junto al gráfico de residuos frente al orden de observación (que solo alerta del primer retardo).</li>
+          <li><strong>Normalidad ($U_i \sim N(0, \sigma^2)$):</strong> la herramienta visual clave es el <strong>Papel Probabilístico Normal (gráfico Q-Q)</strong>, apoyado por contrastes formales (Jarque-Bera, Shapiro-Wilk, Kolmogorov-Smirnov), histograma y coeficientes de asimetría y curtosis.</li>
+          <li><strong>Exogeneidad y correcta especificación ($U$ independiente de $X_i$):</strong> se revisan los gráficos de residuos frente a cada $X_i$ y los contrastes de especificación para detectar curvaturas omitidas (términos cuadráticos) o cambios estructurales entre subgrupos.</li>
+        </ol>
+
+        <h3 id="validacion-externa">1.2 Validación externa: validación cruzada (<em>Cross-Validation</em>)</h3>
+        <p>
+          Un modelo puede aprobar todos los tests internos y aun así haber memorizado casualidades de esa muestra concreta (por ejemplo, hábitos de consumo durante una pandemia). La <strong>validación cruzada</strong> mide el error sobre un <strong>conjunto de prueba o validación</strong> independiente del <strong>conjunto de entrenamiento</strong> usado para ajustar los parámetros.
+        </p>
+
+        <p>Sus <strong>tres objetivos fundamentales</strong> son:</p>
+        <ul>
+          <li><strong>Detectar falta de ajuste (<em>underfitting</em>) vs. sobreajuste (<em>overfitting</em>):</strong>
+            <ul>
+              <li><em>Falta de ajuste:</em> el modelo es demasiado rígido (ej. una recta para datos curvos); el error es alto tanto en entrenamiento como en prueba.</li>
+              <li><em>Sobreajuste:</em> el modelo es tan flexible que memoriza el ruido muestral (ej. un polinomio cúbico exacto para 4 puntos); el error en entrenamiento roza cero, pero se dispara en prueba.</li>
+            </ul>
+          </li>
+          <li><strong>Cuantificar la capacidad predictiva real</strong> sobre observaciones futuras.</li>
+          <li><strong>Comparar modelos de distinta naturaleza:</strong> permite enfrentar modelos paramétricos (ej. regresión logística) frente a no paramétricos (ej. árboles de decisión) usando una métrica común en prueba, como el porcentaje de aciertos.</li>
+        </ul>
+
+        <div class="formula-box">
+          <span class="formula-label">Métricas de error en la muestra de validación ($n$ observaciones de prueba)</span>
+          $$ME = \frac{\sum_{j=1}^n e_j}{n} \qquad ; \qquad MAE = \frac{\sum_{j=1}^n |e_j|}{n}$$
+          $$MSE = \frac{\sum_{j=1}^n e_j^2}{n} \qquad ; \qquad RMSE = \sqrt{\frac{\sum_{j=1}^n e_j^2}{n}}$$
+          <p class="formula-note">
+            <strong>$ME$:</strong> sesgo promedio (positivos y negativos se compensan). <strong>$MAE$:</strong> magnitud media en las mismas unidades de $Y$, menos sensible a atípicos. <strong>$MSE/RMSE$:</strong> criterio de referencia; penaliza con fuerza errores grandes.
+          </p>
+        </div>
+
+        <!-- Visualización: Underfitting vs Overfitting -->
+        <div id="bias-variance-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Laboratorio interactivo 2.5.A</span>
+              <div class="visual-title">Falta de ajuste (Underfitting) vs. Sobreajuste (Overfitting)</div>
+              <p class="visual-desc">Sube el grado del polinomio de 1 a 9 ajustado sobre los puntos azules (entrenamiento) y observa qué le ocurre al error sobre los puntos ámbar (prueba) y a los criterios $\bar{R}^2, AIC, BIC$.</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group" style="flex:1;">
+              <label for="bv-degree">Complejidad del modelo (grado):</label>
+              <input id="bv-degree" type="range" min="1" max="9" step="1" value="3" style="flex:1; max-width:300px;">
+              <span id="bv-degree-val" class="val-pill">Grado 3</span>
+            </div>
+          </div>
+
+          <div class="dual-canvas">
+            <div class="canvas-wrap"><canvas id="bv-curve-canvas"></canvas></div>
+            <div class="canvas-wrap"><canvas id="bv-error-canvas"></canvas></div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box"><span class="kpi-label">Diagnóstico</span><span id="bv-kpi-regime" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">RMSE Entren.</span><span id="bv-kpi-rmse-tr" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">RMSE Prueba</span><span id="bv-kpi-rmse-te" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">MAE Prueba</span><span id="bv-kpi-mae-te" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">ME Prueba</span><span id="bv-kpi-me-te" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$\bar{R}^2$ Entren.</span><span id="bv-kpi-r2bar" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$AIC$</span><span id="bv-kpi-aic" class="kpi-value">—</span></div>
+            <div class="kpi-box"><span class="kpi-label">$BIC$</span><span id="bv-kpi-bic" class="kpi-value">—</span></div>
+          </div>
+        </div>
+
+        <h3 id="estrategias-particion">1.3 Estrategias de partición y el peligro de la validación cruzada</h3>
+        <p>Si no contamos con una segunda muestra externa, dividimos la muestra disponible siguiendo una de estas cuatro estrategias:</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Estrategia</th>
+                <th>Funcionamiento</th>
+                <th>Ventajas</th>
+                <th>Inconvenientes / Condiciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Retención (Holdout)</strong></td>
+                <td>Divide los datos una vez en dos bloques disjuntos (ej. 70–80% entrenamiento, 20–30% prueba).</td>
+                <td>Muy rápido y sencillo.</td>
+                <td>Solo recomendable con muestras grandes; si hay datos duplicados deben ir todos al mismo bloque; riesgo de partición no representativa.</td>
+              </tr>
+              <tr>
+                <td><strong>2. $k$-Iteraciones ($k$-Fold)</strong></td>
+                <td>Divide en $k$ bloques iguales ($k=5$ o $10$). Entrena con $k-1$ y valida en el restante, promediando el error.</td>
+                <td>Aprovecha todos los datos para entrenar y validar; evita sobreajuste en muestras pequeñas.</td>
+                <td>Requiere estimar el modelo $k$ veces.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Uno fuera (Leave-One-Out)</strong></td>
+                <td>Caso límite con $k = n$: entrena con $n-1$ datos y valida con $1$, repitiendo $n$ veces.</td>
+                <td>Máximo tamaño de entrenamiento; resultado determinista.</td>
+                <td>Coste computacional alto si $n$ es grande (aún más al dejar $p$ fuera, con $\binom{n}{p}$ combinaciones).</td>
+              </tr>
+              <tr>
+                <td><strong>4. Validación aleatoria (Monte Carlo)</strong></td>
+                <td>Repite $k$ veces extrayendo al azar subconjuntos de tamaño fijo para entrenar y probar.</td>
+                <td>El tamaño de prueba no depende del número de iteraciones $k$.</td>
+                <td>Varía entre ejecuciones; algunos datos pueden repetirse o no validarse nunca.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Visualización: Particiones de Cross-Validation -->
+        <div id="crossval-lab" class="visual-card">
+          <div class="visual-header">
+            <div>
+              <span class="visual-tag">Visualizador interactivo 2.5.B</span>
+              <div class="visual-title">Cómo reparten los datos las 4 estrategias de validación cruzada</div>
+              <p class="visual-desc">Cambia de estrategia y pulsa «Siguiente iteración» para ver qué observaciones entran en entrenamiento (azul) y cuáles en prueba (ámbar).</p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="btn-group">
+              <button type="button" class="btn" data-cv-tab="holdout">1. Holdout (70/30)</button>
+              <button type="button" class="btn active" data-cv-tab="kfold">2. k-Fold (k=5)</button>
+              <button type="button" class="btn" data-cv-tab="loo">3. Leave-One-Out</button>
+              <button type="button" class="btn" data-cv-tab="montecarlo">4. Monte Carlo</button>
+            </div>
+            <button id="cv-next-step" type="button" class="btn btn-primary">Siguiente iteración →</button>
+          </div>
+
+          <div id="cv-blocks-wrap" class="cv-blocks"></div>
+          <div id="cv-info" class="live-note"></div>
+        </div>
+
+        <div class="callout callout-trap">
+          <div class="callout-title">⚠️ El peligro de la validación cruzada: cambio estructural</div>
+          <p>
+            La validación cruzada solo es válida si entrenamiento y prueba proceden de la <strong>misma población</strong>. Si en una serie temporal reservamos los últimos periodos para validar y justo entonces ocurre una crisis o cambio normativo (o en una encuesta tras una subida de impuestos), el error de prueba saldrá altísimo no porque el modelo sea malo, sino por un <strong>cambio estructural</strong> entre poblaciones.
+          </p>
+        </div>
+
+        <!-- SECCIÓN 2 -->
+        <h2 id="stepwise">2. Estrategias de selección de variables: regresión paso a paso (<em>Stepwise</em>)</h2>
+        <p>
+          Cuando la teoría propone muchas variables candidatas (distinguiendo entre variables indispensables que permanecen siempre y variables opcionales a evaluar), existen tres algoritmos automáticos:
+        </p>
+        <ol>
+          <li><strong>Eliminación progresiva (<em>Backward elimination</em>):</strong> parte del modelo completo con las $k$ variables y expulsa una a una la menos significativa hasta que todas las restantes superan el umbral exigido. <em>Inconveniente:</em> el modelo inicial sufre al máximo cualquier problema de multicolinealidad.</li>
+          <li><strong>Introducción progresiva (<em>Forward selection</em>):</strong> parte de un modelo vacío (solo $\beta_0$) e incorpora una a una la variable con mayor correlación parcial significativa. <em>Inconveniente:</em> una vez entra una variable, nunca vuelve a salir aunque otras posteriores la vuelvan redundante.</li>
+          <li><strong>Regresión paso a paso (<em>Stepwise bidireccional</em>):</strong> es el método preferido porque combina ambos enfoques. Cada vez que entra una nueva variable (cumpliendo $F_{X_i} \gt F^{\alpha}$), <strong>recalcula los estadísticos $F$ de todas las que ya estaban dentro</strong> y expulsa cualquiera cuyo aporte haya dejado de ser significativo ($F_{X_j} \lt F^{\alpha}$).</li>
+        </ol>
+
+        <div class="callout callout-intuition">
+          <div class="callout-title">💡 Ejemplo clásico: venta de helados en una ciudad costera</div>
+          <p>
+            En el primer paso entra la ficticia <code>Trimestre</code> (recoge el pico de verano). Después entra <code>Población</code> (explica el crecimiento tendencial, pero como en verano también se dispara la población turística, absorbe el efecto estacional y provoca que <code>Trimestre</code> salga del modelo).
+          </p>
+        </div>
+
+        <!-- SECCIÓN 3 -->
+        <h2 id="criterios-seleccion">3. Criterios estadísticos de selección de modelos</h2>
+        <p>
+          Cuando se comparan varios modelos candidatos mediante búsqueda exhaustiva (todas las combinaciones posibles: $2^k - 1$ modelos), es obligatorio distinguir si los modelos comparten o no la misma variable dependiente $Y$.
+        </p>
+
+        <h3 id="misma-y">3.1 Modelos con la MISMA variable explicada ($Y$)</h3>
+        <p>Para comparar modelos con distinto número de regresores $k$ sobre exactamente la misma $Y$ (mismas unidades y escala), usamos cinco criterios que penalizan la complejidad:</p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Criterio</th>
+                <th>Fórmula</th>
+                <th>Regla de decisión</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>$\bar{R}^2$ corregido</strong></td>
+                <td>$$\bar{R}^2 = 1 - \frac{SCR/(n-k-1)}{SCT/(n-1)} = 1 - (1-R^2)\frac{n-1}{n-k-1}$$</td>
+                <td>Elegir el <strong>mayor $\bar{R}^2$</strong>. Sube solo si la variable extra aporta más de lo que cuesta perder 1 gl.</td>
+              </tr>
+              <tr>
+                <td><strong>Cuadrado Medio Residual ($CMR$)</strong></td>
+                <td>$$CMR = \hat{\sigma}^2 = \frac{SCR}{n - k - 1}$$</td>
+                <td>Elegir el <strong>menor $CMR$</strong>. Matemáticamente equivalente a maximizar $\bar{R}^2$.</td>
+              </tr>
+              <tr>
+                <td><strong>$C_p$ de Mallows</strong></td>
+                <td>$$C_p = \frac{SCR_p}{\hat{\sigma}_{\text{completo}}^2} - (n - 2p) \quad (p = k + 1)$$</td>
+                <td>Buscar un <strong>$C_p$ pequeño y próximo a $p$</strong> ($C_p \approx p$), equilibrando sesgo y varianza.</td>
+              </tr>
+              <tr>
+                <td><strong>Criterio de Akaike ($AIC$)</strong></td>
+                <td>$$AIC = \ln\left(\frac{SCR}{n}\right) + \frac{2(k+1)}{n}$$</td>
+                <td>Elegir el <strong>menor $AIC$</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Criterio Bayesiano ($BIC$ / Schwarz)</strong></td>
+                <td>$$BIC = \ln\left(\frac{SCR}{n}\right) + \frac{(k+1)\ln(n)}{n}$$</td>
+                <td>Elegir el <strong>menor $BIC$</strong>. Penaliza cada parámetro con $\ln(n)$ en lugar de $2$, favoreciendo modelos más sencillos (parsimoniosos) que el $AIC$.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="distinta-y">3.2 Modelos con DISTINTA variable explicada (Autoevaluación 3: $PIB$ vs. $\ln(PIB)$)</h3>
+
+        <div class="callout callout-exam">
+          <div class="callout-title">☝🏼 Pregunta clásica de examen: ¿se pueden comparar $R^2$ o $AIC$ entre $PIB$ y $\ln(PIB)$?</div>
+          <ul>
+            <li><strong>¿Es lo mismo explicar el $PIB$ que el $\ln(PIB)$? No.</strong> Al aplicar una transformación no lineal sobre $Y$, cambia la variable explicada y su suma de cuadrados total ($SCT$) deja de ser comparable.</li>
+            <li><strong>¿Cómo se elige entonces el mejor modelo?</strong> Está <strong>prohibido</strong> comparar directamente sus $R^2$, $\bar{R}^2$, $CMR$, $AIC$ ni $BIC$. La decisión se toma <strong>evaluando el cumplimiento de las hipótesis sobre los residuos</strong> (eligiendo el modelo que muestre mejor normalidad, homocedasticidad, incorrelación y correcta especificación).</li>
+          </ul>
+        </div>
+
+        <nav class="pager" aria-label="Paginación">
+          <a class="pager-link prev" href="tema-2-4.html">
+            <span class="pager-dir">← Anterior</span>
+            <span class="pager-title">2.4. Heterocedasticidad y Autocorrelación</span>
+          </a>
+          <a class="pager-link next" href="tema-3.html">
+            <span class="pager-dir">Siguiente →</span>
+            <span class="pager-title">Tema 3: Regresión Logística</span>
+          </a>
+        </nav>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
